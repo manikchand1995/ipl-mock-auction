@@ -12,7 +12,7 @@ import {
   VolumeX,
   Zap,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AUCTION_SET_LABELS } from '@shared/constants';
 import {
   formatINR,
@@ -22,6 +22,7 @@ import {
 } from '@shared/rules';
 import { PublicRoomState } from '@shared/types';
 import AuctionPoolModal from './AuctionPoolModal';
+import { soundManager } from './SoundManager';
 
 interface BroadcastStageProps {
   state: PublicRoomState;
@@ -61,6 +62,7 @@ export default function BroadcastStage({
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [statsTab, setStatsTab] = useState<'IPL' | 'LIST_A' | 'FC'>('IPL');
   const [poolOpen, setPoolOpen] = useState(false);
+  const lastTickSecondRef = useRef<number | null>(null);
 
   const currentPlayerId = state.currentLot?.player.id;
   const currentIplMatches = state.currentLot?.player.stats.matches ?? 0;
@@ -71,22 +73,39 @@ export default function BroadcastStage({
   }, [currentPlayerId, currentIplMatches, hasListA]);
 
   useEffect(() => {
+    const isCountdownPhase =
+      state.phase === 'BIDDING' ||
+      state.phase === 'RTM_COUNTER' ||
+      state.phase === 'RTM_DECISION';
+
     const update = () => {
       if (state.phase === 'PAUSED') {
+        lastTickSecondRef.current = null;
         setSecondsLeft(Math.ceil(state.timerRemainingMs / 1000));
         return;
       }
-      if (!state.timerEndsAt) {
+      if (!state.timerEndsAt || !isCountdownPhase) {
+        lastTickSecondRef.current = null;
         setSecondsLeft(0);
         return;
       }
       const diff = Math.max(0, state.timerEndsAt - Date.now());
-      setSecondsLeft(Math.ceil(diff / 1000));
+      const sec = Math.ceil(diff / 1000);
+      setSecondsLeft(sec);
+
+      if (sec >= 1 && sec <= 3) {
+        if (lastTickSecondRef.current !== sec) {
+          lastTickSecondRef.current = sec;
+          soundManager.playTick(sec);
+        }
+      } else {
+        lastTickSecondRef.current = null;
+      }
     };
     update();
     const id = setInterval(update, 120);
     return () => clearInterval(id);
-  }, [state.timerEndsAt, state.timerRemainingMs, state.phase]);
+  }, [state.timerEndsAt, state.timerRemainingMs, state.phase, currentPlayerId]);
 
   const isHost = state.hostToken === playerToken;
   const myTeam = Object.values(state.teams).find(

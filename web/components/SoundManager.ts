@@ -35,19 +35,21 @@ class SoundManager {
     osc.stop(ctx.currentTime + 0.12);
   }
 
-  public playTick(): void {
+  public playTick(secondsLeft?: number): void {
     const ctx = this.getContext();
     if (!ctx) return;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(880, ctx.currentTime);
-    gain.gain.setValueAtTime(0.05, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
+    const freq = secondsLeft === 1 ? 1046.5 : 880;
+    const vol = secondsLeft === 1 ? 0.1 : 0.07;
+    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+    gain.gain.setValueAtTime(vol, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.06);
     osc.connect(gain);
     gain.connect(ctx.destination);
     osc.start();
-    osc.stop(ctx.currentTime + 0.05);
+    osc.stop(ctx.currentTime + 0.06);
   }
 
   public playSold(): void {
