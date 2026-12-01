@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowDown, ArrowLeftRight, ArrowUp, Play, RotateCcw, Sparkles, TrendingUp } from 'lucide-react';
+import { ArrowDown, ArrowLeftRight, ArrowUp, Pencil, Play, RotateCcw, Sparkles, TrendingUp } from 'lucide-react';
 import { useState } from 'react';
 import { formatINR, PLAYING_ROLE_LABELS } from '@shared/rules';
 import { PublicRoomState } from '@shared/types';
@@ -36,6 +36,7 @@ export default function PostAuctionView({
     myTeam?.franchise.id || 'csk'
   );
   const [selectedPlayerId, setSelectedPlayerId] = useState<string | null>(null);
+  const [editMode, setEditMode] = useState(false);
   const [swapSource, setSwapSource] = useState<
     { type: 'XI'; id: string } | { type: 'IMP' } | null
   >(null);
@@ -157,14 +158,34 @@ export default function PostAuctionView({
         <div className="grid gap-6 lg:grid-cols-3">
           {/* Playing XI + Impact Player */}
           <div className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900/80 p-5 lg:col-span-2">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="flex items-center gap-2 text-lg font-bold text-white">
                 <TeamLogo teamId={activeTeam.franchise.id} size={26} />
                 {activeTeam.franchise.name} — Possible XII
               </h2>
-              <span className="rounded-lg bg-slate-800 px-3 py-1 text-xs font-bold text-amber-300">
-                Grade {activeGrade.grade} ({activeGrade.overallScore}/100)
-              </span>
+              <div className="flex items-center gap-2">
+                {isMyActiveTeam && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditMode((v) => !v);
+                      setSwapSource(null);
+                      setLineupError(null);
+                    }}
+                    className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-bold transition ${
+                      editMode
+                        ? 'border-amber-400 bg-amber-400 text-slate-950'
+                        : 'border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700'
+                    }`}
+                  >
+                    <Pencil className="h-3 w-3" />
+                    {editMode ? 'Done Editing' : 'Edit XI & Roles'}
+                  </button>
+                )}
+                <span className="rounded-lg bg-slate-800 px-3 py-1 text-xs font-bold text-amber-300">
+                  Grade {activeGrade.grade} ({activeGrade.overallScore}/100)
+                </span>
+              </div>
             </div>
 
             <div className="grid gap-2 sm:grid-cols-2">
@@ -227,7 +248,7 @@ export default function PostAuctionView({
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    {isMyActiveTeam && (
+                    {isMyActiveTeam && editMode && (
                       <div className="flex gap-1">
                         <button
                           type="button"
@@ -365,7 +386,7 @@ export default function PostAuctionView({
                       </div>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      {isMyActiveTeam && onSetCustomLineup && (
+                      {isMyActiveTeam && editMode && onSetCustomLineup && (
                         <button
                           type="button"
                           onClick={() => {
