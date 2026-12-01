@@ -112,14 +112,27 @@ export function gradeTeamSquad(team: TeamState): TeamGrade {
   const orderedXI = sortPlayingXIByOrder(playingXI);
   playingXI.splice(0, playingXI.length, ...orderedXI);
 
-  // 3. Pick Impact Player from remaining squad
-  const impactPlayer =
-    sorted.find((item) => !playingXI.some((p) => p.player.id === item.player.id)) ?? null;
+  // 7. Pick Impact Player wisely from remaining squad (respecting max 4 overseas rule)
+  const xiIds = new Set(playingXI.map((p) => p.player.id));
+  const xiBowlingCount = playingXI.filter(
+    (p) => p.player.role === 'BOWL' || p.player.role === 'AR'
+  ).length;
+  const eligibleImpactPool = sorted.filter(
+    (item) =>
+      !xiIds.has(item.player.id) &&
+      (!item.player.isOverseas || overseasInXI < 4)
+  );
+  const needBowlImpact = xiBowlingCount < 6;
+  const preferredImpact = eligibleImpactPool.find((item) =>
+    needBowlImpact
+      ? item.player.role === 'BOWL' || item.player.role === 'AR'
+      : item.player.role === 'BAT' || item.player.role === 'WK' || item.player.role === 'AR'
+  );
+  const impactPlayer = preferredImpact ?? eligibleImpactPool[0] ?? null;
 
   // Compute sub-scores from XI
   const batters = playingXI.filter((p) => ['BAT', 'WK', 'AR'].includes(p.player.role));
   const bowlers = playingXI.filter((p) => ['BOWL', 'AR'].includes(p.player.role));
-  const xiIds = new Set(playingXI.map((p) => p.player.id));
   const reserves = team.squad.filter((p) => !xiIds.has(p.player.id));
 
   const topSixBat = [...batters]

@@ -361,41 +361,6 @@
     "playingRole": "PACE_BOWL"
   },
   {
-    "id": "p011",
-    "name": "Mitchell Starc",
-    "country": "Australia",
-    "isOverseas": true,
-    "isUncapped": false,
-    "role": "BOWL",
-    "battingStyle": "Left-hand bat",
-    "bowlingStyle": "Left-arm fast",
-    "basePriceLakhs": 200,
-    "set": "M2",
-    "previousTeamId": null,
-    "stats": {
-      "matches": 41,
-      "wickets": 51,
-      "economy": 8.21,
-      "listA": {
-        "matches": 161,
-        "wickets": 322,
-        "economy": 5.14
-      },
-      "fc": {
-        "matches": 161,
-        "wickets": 640,
-        "economy": 3.35
-      }
-    },
-    "ratings": {
-      "overall": 91,
-      "batting": 38,
-      "bowling": 92,
-      "fielding": 80
-    },
-    "playingRole": "PACE_BOWL"
-  },
-  {
     "id": "p012",
     "name": "Kagiso Rabada",
     "country": "South Africa",
@@ -602,41 +567,6 @@
       "batting": 91,
       "bowling": 15,
       "fielding": 86
-    },
-    "playingRole": "OPENER"
-  },
-  {
-    "id": "p018",
-    "name": "Travis Head",
-    "country": "Australia",
-    "isOverseas": true,
-    "isUncapped": false,
-    "role": "BAT",
-    "battingStyle": "Left-hand bat",
-    "bowlingStyle": "Right-arm offbreak",
-    "basePriceLakhs": 200,
-    "set": "M1",
-    "previousTeamId": null,
-    "stats": {
-      "matches": 25,
-      "runs": 772,
-      "strikeRate": 173.48,
-      "listA": {
-        "matches": 161,
-        "runs": 6332,
-        "average": 43.4
-      },
-      "fc": {
-        "matches": 185,
-        "runs": 12606,
-        "average": 40.3
-      }
-    },
-    "ratings": {
-      "overall": 92,
-      "batting": 94,
-      "bowling": 35,
-      "fielding": 85
     },
     "playingRole": "OPENER"
   },
@@ -4682,45 +4612,6 @@
       "fielding": 78
     },
     "playingRole": "PACE_AR"
-  },
-  {
-    "id": "p138",
-    "name": "Jacob Bethell",
-    "country": "England",
-    "isOverseas": true,
-    "isUncapped": false,
-    "role": "AR",
-    "battingStyle": "Left-hand bat",
-    "bowlingStyle": "Slow left-arm orthodox",
-    "basePriceLakhs": 125,
-    "set": "AL2",
-    "previousTeamId": null,
-    "stats": {
-      "matches": 0,
-      "runs": 0,
-      "wickets": 0,
-      "listA": {
-        "matches": 32,
-        "runs": 920,
-        "average": 32.8,
-        "wickets": 18,
-        "economy": 5.3
-      },
-      "fc": {
-        "matches": 31,
-        "runs": 1439,
-        "average": 28.8,
-        "wickets": 12,
-        "economy": 3.6
-      }
-    },
-    "ratings": {
-      "overall": 81,
-      "batting": 82,
-      "bowling": 68,
-      "fielding": 84
-    },
-    "playingRole": "SPIN_AR"
   },
   {
     "id": "p139",

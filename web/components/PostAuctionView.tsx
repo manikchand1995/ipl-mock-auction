@@ -147,7 +147,7 @@ export default function PostAuctionView({
             <div className="flex items-center justify-between">
               <h2 className="flex items-center gap-2 text-lg font-bold text-white">
                 <Award className="h-5 w-5 text-amber-400" />
-                {activeTeam.franchise.name} — Best Playing XI
+                {activeTeam.franchise.name} — Possible XII
               </h2>
               <span className="rounded-lg bg-slate-800 px-3 py-1 text-xs font-bold text-amber-300">
                 Grade {activeGrade.grade} ({activeGrade.overallScore}/100)
@@ -163,11 +163,7 @@ export default function PostAuctionView({
                 return (
                 <div
                   key={item.player.id}
-                  className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-xs ${
-                    isRetained
-                      ? 'border-amber-500/30 bg-amber-950/15'
-                      : 'border-slate-800 bg-slate-950/60'
-                  }`}
+                  className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950/60 px-3.5 py-2.5 text-xs"
                 >
                   <div className="flex items-center gap-2.5">
                     <span className="font-mono text-slate-500">
@@ -201,8 +197,8 @@ export default function PostAuctionView({
                           </span>
                         )}
                         {isRetained && (
-                          <span className="rounded border border-amber-400/30 bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-amber-300 uppercase">
-                            Retained
+                          <span className="text-[10px] font-semibold text-amber-300">
+                            [Retain]
                           </span>
                         )}
                       </div>
@@ -262,26 +258,49 @@ export default function PostAuctionView({
                 </div>
                 );
               })}
+              {activeGrade.impactPlayer && (() => {
+                const imp = activeGrade.impactPlayer;
+                const isRetained = imp.acquiredVia === 'RETENTION';
+                return (
+                  <div className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950/60 px-3.5 py-2.5 text-xs">
+                    <div className="flex items-center gap-2.5">
+                      <span className="font-mono text-sky-400">12.</span>
+                      <div>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setSelectedPlayerId(imp.player.id)}
+                            className="text-left font-semibold text-white transition hover:text-amber-300 hover:underline"
+                          >
+                            {imp.player.name}{' '}
+                            {imp.player.isOverseas && (
+                              <span className="text-sky-400">✈️</span>
+                            )}
+                          </button>
+                          <span className="rounded bg-sky-500/20 px-1.5 py-0.5 text-[10px] font-bold text-sky-300">
+                            IMP
+                          </span>
+                          {isRetained && (
+                            <span className="text-[10px] font-semibold text-amber-300">
+                              [Retain]
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-[11px] text-slate-400">
+                          {imp.player.playingRole
+                            ? PLAYING_ROLE_LABELS[imp.player.playingRole]
+                            : imp.player.role}{' '}
+                          • OVR {imp.player.ratings.overall}
+                        </div>
+                      </div>
+                    </div>
+                    <span className="font-mono text-amber-300">
+                      {formatINR(imp.priceLakhs)}
+                    </span>
+                  </div>
+                );
+              })()}
             </div>
-
-            {activeGrade.impactPlayer && (
-              <div className="rounded-xl border border-sky-500/30 bg-sky-500/10 p-3 text-xs">
-                <span className="font-bold text-sky-300 uppercase">
-                  Impact Player:{' '}
-                </span>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setSelectedPlayerId(activeGrade.impactPlayer!.player.id)
-                  }
-                  className="font-semibold text-white transition hover:text-amber-300 hover:underline"
-                >
-                  {activeGrade.impactPlayer.player.name}
-                </button>{' '}
-                ({activeGrade.impactPlayer.player.role} • OVR{' '}
-                {activeGrade.impactPlayer.player.ratings.overall})
-              </div>
-            )}
 
             {/* Full Bench / Reserves */}
             {(() => {
@@ -306,11 +325,7 @@ export default function PostAuctionView({
                         return (
                         <div
                           key={item.player.id}
-                          className={`flex items-center justify-between rounded-xl border px-3 py-2 text-xs ${
-                            isRetained
-                              ? 'border-amber-500/30 bg-amber-950/15'
-                              : 'border-slate-800/80 bg-slate-950/40'
-                          }`}
+                          className="flex items-center justify-between rounded-xl border border-slate-800/80 bg-slate-950/40 px-3 py-2 text-xs"
                         >
                           <div>
                             <div className="flex flex-wrap items-center gap-1.5">
@@ -325,8 +340,8 @@ export default function PostAuctionView({
                                 )}
                               </button>
                               {isRetained && (
-                                <span className="rounded border border-amber-400/30 bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-amber-300 uppercase">
-                                  Retained
+                                <span className="text-[10px] font-semibold text-amber-300">
+                                  [Retain]
                                 </span>
                               )}
                             </div>
