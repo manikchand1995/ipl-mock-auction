@@ -221,7 +221,7 @@
     "bowlingStyle": "Right-arm legbreak",
     "basePriceLakhs": 200,
     "set": "M1",
-    "previousTeamId": null,
+    "previousTeamId": "gt",
     "stats": {
       "matches": 152,
       "wickets": 186,
@@ -2121,7 +2121,7 @@
     "bowlingStyle": "Right-arm fast",
     "basePriceLakhs": 150,
     "set": "FA1",
-    "previousTeamId": null,
+    "previousTeamId": "gt",
     "stats": {
       "matches": 51,
       "wickets": 49,
@@ -2580,7 +2580,7 @@
     "bowlingStyle": "Slow left-arm orthodox",
     "basePriceLakhs": 75,
     "set": "SP2",
-    "previousTeamId": null,
+    "previousTeamId": "gt",
     "stats": {
       "matches": 10,
       "wickets": 13,
@@ -7999,7 +7999,7 @@
     "bowlingStyle": "Left-arm medium-fast",
     "basePriceLakhs": 30,
     "set": "UAL1",
-    "previousTeamId": null,
+    "previousTeamId": "gt",
     "stats": {
       "matches": 0,
       "runs": 0,
@@ -11740,5 +11740,40 @@
       "bowling": 75,
       "fielding": 80
     }
+  },
+  {
+    "id": "p_tom_banton",
+    "name": "Tom Banton",
+    "country": "England",
+    "isOverseas": true,
+    "isUncapped": false,
+    "role": "WK",
+    "battingStyle": "Right-hand bat",
+    "bowlingStyle": "N/A",
+    "basePriceLakhs": 200,
+    "set": "WK1",
+    "previousTeamId": "gt",
+    "stats": {
+      "matches": 2,
+      "runs": 18,
+      "strikeRate": 90,
+      "listA": {
+        "matches": 45,
+        "runs": 1580,
+        "average": 36.7
+      },
+      "fc": {
+        "matches": 52,
+        "runs": 2890,
+        "average": 34.8
+      }
+    },
+    "ratings": {
+      "overall": 79,
+      "batting": 81,
+      "bowling": 10,
+      "fielding": 82
+    },
+    "playingRole": "OPENER"
   }
 ]

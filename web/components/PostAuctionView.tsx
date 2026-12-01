@@ -197,8 +197,11 @@ export default function PostAuctionView({
                           </span>
                         )}
                         {isRetained && (
-                          <span className="text-[10px] font-semibold text-amber-300">
-                            [Retain]
+                          <span
+                            title="Retained Player"
+                            className="rounded bg-slate-800 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-amber-300/90 uppercase"
+                          >
+                            RET
                           </span>
                         )}
                       </div>
@@ -281,8 +284,11 @@ export default function PostAuctionView({
                             IMP
                           </span>
                           {isRetained && (
-                            <span className="text-[10px] font-semibold text-amber-300">
-                              [Retain]
+                            <span
+                              title="Retained Player"
+                              className="rounded bg-slate-800 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-amber-300/90 uppercase"
+                            >
+                              RET
                             </span>
                           )}
                         </div>
@@ -340,8 +346,11 @@ export default function PostAuctionView({
                                 )}
                               </button>
                               {isRetained && (
-                                <span className="text-[10px] font-semibold text-amber-300">
-                                  [Retain]
+                                <span
+                                  title="Retained Player"
+                                  className="rounded bg-slate-800 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-amber-300/90 uppercase"
+                                >
+                                  RET
                                 </span>
                               )}
                             </div>
