@@ -4,6 +4,7 @@ import { Check, Copy, Play, Settings, Users } from 'lucide-react';
 import { useState } from 'react';
 import { formatINR } from '@shared/rules';
 import { PublicRoomState, RoomConfig } from '@shared/types';
+import TeamLogo from './TeamLogo';
 
 interface LobbyViewProps {
   state: PublicRoomState;
@@ -98,16 +99,7 @@ export default function LobbyView({
                 >
                   <div className="flex w-full items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <div
-                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xs font-black shadow-inner"
-                        style={{
-                          backgroundColor: team.franchise.primaryColor,
-                          color:
-                            team.franchise.id === 'csk' ? '#0f172a' : '#ffffff',
-                        }}
-                      >
-                        {team.franchise.shortName}
-                      </div>
+                      <TeamLogo teamId={team.franchise.id} size={42} />
                       <div>
                         <div className="font-semibold text-white">
                           {team.franchise.name}
@@ -165,7 +157,7 @@ export default function LobbyView({
               >
                 <option value={9000}>₹90 Cr</option>
                 <option value={10000}>₹100 Cr (Classic)</option>
-                <option value={12000}>₹120 Cr (Mega Auction)</option>
+                <option value={12000}>₹120 Cr (Standard)</option>
                 <option value={15000}>₹150 Cr (High Budget)</option>
               </select>
             </div>

@@ -6,6 +6,7 @@ import { formatINR, PLAYING_ROLE_LABELS } from '@shared/rules';
 import { PublicRoomState } from '@shared/types';
 import PlayerStatsModal from './PlayerStatsModal';
 import SeasonCenter from './SeasonCenter';
+import TeamLogo from './TeamLogo';
 
 interface PostAuctionViewProps {
   state: PublicRoomState;
@@ -118,13 +119,16 @@ export default function PostAuctionView({
                   : 'border-slate-800 bg-slate-900/70 hover:border-slate-600'
               }`}
             >
-              <div>
-                <div className="text-[11px] text-slate-400">#{idx + 1} Rank</div>
-                <div className="font-bold text-white">
-                  {team.franchise.shortName}
-                </div>
-                <div className="text-[11px] text-slate-400">
-                  {team.squad.length} players • {formatINR(team.remainingPurseLakhs)} left
+              <div className="flex items-center gap-2.5">
+                <TeamLogo teamId={team.franchise.id} size={28} />
+                <div>
+                  <div className="text-[11px] text-slate-400">#{idx + 1} Rank</div>
+                  <div className="font-bold text-white">
+                    {team.franchise.shortName}
+                  </div>
+                  <div className="text-[11px] text-slate-400">
+                    {team.squad.length} players • {formatINR(team.remainingPurseLakhs)} left
+                  </div>
                 </div>
               </div>
               <div className="text-right">
@@ -146,7 +150,7 @@ export default function PostAuctionView({
           <div className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900/80 p-5 lg:col-span-2">
             <div className="flex items-center justify-between">
               <h2 className="flex items-center gap-2 text-lg font-bold text-white">
-                <Award className="h-5 w-5 text-amber-400" />
+                <TeamLogo teamId={activeTeam.franchise.id} size={26} />
                 {activeTeam.franchise.name} — Possible XII
               </h2>
               <span className="rounded-lg bg-slate-800 px-3 py-1 text-xs font-bold text-amber-300">

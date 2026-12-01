@@ -215,9 +215,17 @@ export default function RoomPage() {
             <LogOut className="h-3.5 w-3.5" />
             <span>Exit Room</span>
           </button>
-          <span className="text-sm font-black tracking-tight text-white">
-            IPL AUCTION{' '}
-            <span className="font-mono text-amber-400">#{state.roomCode}</span>
+          <span className="inline-flex items-center gap-2 text-sm font-black tracking-tight text-white">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/logos/ipl.png"
+              alt="IPL Logo"
+              className="h-5 w-auto object-contain"
+            />
+            <span>
+              IPL AUCTION{' '}
+              <span className="font-mono text-amber-400">#{state.roomCode}</span>
+            </span>
           </span>
         </div>
 

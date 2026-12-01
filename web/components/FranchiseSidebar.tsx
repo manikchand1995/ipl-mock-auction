@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { formatINR, getOverseasCount } from '@shared/rules';
 import { AcquiredPlayer, PublicRoomState } from '@shared/types';
+import TeamLogo from './TeamLogo';
 
 interface FranchiseSidebarProps {
   state: PublicRoomState;
@@ -93,15 +94,7 @@ export default function FranchiseSidebar({
                 className="flex w-full items-center justify-between p-2.5 text-left"
               >
                 <div className="flex items-center gap-2.5">
-                  <span
-                    className="flex h-7 w-10 items-center justify-center rounded-md text-[11px] font-black"
-                    style={{
-                      backgroundColor: team.franchise.primaryColor,
-                      color: team.franchise.id === 'csk' ? '#0f172a' : '#fff',
-                    }}
-                  >
-                    {team.franchise.shortName}
-                  </span>
+                  <TeamLogo teamId={team.franchise.id} size={32} />
                   <div>
                     <div className="flex items-center gap-1.5 text-xs font-semibold text-white">
                       {team.ownerType === 'HUMAN' ? team.ownerName : 'AI Bot'}

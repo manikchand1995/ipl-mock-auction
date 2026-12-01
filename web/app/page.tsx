@@ -1,11 +1,12 @@
 'use client';
 
-import { Gavel, Trophy, Users, Zap } from 'lucide-react';
+import { Gavel, Users, Zap } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { IPL_FRANCHISES } from '@shared/constants';
 import { JoinSessionResponse } from '@shared/types';
 import { getSocket, saveSession } from '@/lib/socket';
+import TeamLogo from '@/components/TeamLogo';
 
 export default function HomePage() {
   const router = useRouter();
@@ -76,8 +77,14 @@ export default function HomePage() {
   return (
     <main className="mx-auto flex min-h-screen max-w-5xl flex-col justify-center px-4 py-12">
       <div className="mb-10 text-center">
-        <div className="mx-auto mb-4 inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-500/10 px-4 py-1.5 text-xs font-bold tracking-widest text-amber-300 uppercase">
-          <Trophy className="h-4 w-4" /> IPL Mega Auction Simulator
+        <div className="mx-auto mb-4 inline-flex items-center gap-2.5 rounded-full border border-amber-400/30 bg-amber-500/10 px-4 py-1.5 text-xs font-bold tracking-widest text-amber-300 uppercase">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/logos/ipl.png"
+            alt="IPL Logo"
+            className="h-5 w-auto object-contain"
+          />
+          <span>IPL Auction Simulator</span>
         </div>
         <h1 className="text-4xl font-black tracking-tight text-white md:text-6xl">
           Build Your <span className="text-amber-400">Championship</span> Squad
@@ -137,8 +144,9 @@ export default function HomePage() {
               return (
                 <div className="rounded-xl border border-slate-800 bg-slate-950/75 p-3 text-xs">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-amber-300">
-                      🏟️ {selected.homeGround.stadium}
+                    <span className="flex items-center gap-2 font-bold text-amber-300">
+                      <TeamLogo teamId={selected.id} size={24} />
+                      <span>🏟️ {selected.homeGround.stadium}</span>
                     </span>
                     <span className="rounded-md bg-slate-800 px-2 py-0.5 text-[11px] font-semibold text-sky-300">
                       Par {selected.homeGround.parScore}

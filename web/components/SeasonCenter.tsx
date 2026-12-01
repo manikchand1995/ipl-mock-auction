@@ -9,6 +9,7 @@ import {
   X,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import TeamLogo from './TeamLogo';
 import {
   InningsScorecard,
   SeasonSimulationResult,
@@ -464,7 +465,10 @@ export default function SeasonCenter({
                           {idx + 1}
                         </td>
                         <td className="px-3 py-2 font-bold text-white">
-                          {team?.franchise.shortName}
+                          <span className="inline-flex items-center gap-2">
+                            <TeamLogo teamId={row.teamId} size={20} />
+                            <span>{team?.franchise.shortName}</span>
+                          </span>
                         </td>
                         <td className="px-2 py-2 text-center text-slate-300">
                           {row.played}
@@ -590,11 +594,17 @@ export default function SeasonCenter({
                   </div>
                   <div className="mt-2 space-y-1 font-semibold">
                     <div className="flex justify-between text-white">
-                      <span>{home?.franchise.shortName}</span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <TeamLogo teamId={m.homeTeamId} size={18} />
+                        <span>{home?.franchise.shortName}</span>
+                      </span>
                       <span className="font-mono text-slate-200">{m.homeScore}</span>
                     </div>
                     <div className="flex justify-between text-white">
-                      <span>{away?.franchise.shortName}</span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <TeamLogo teamId={m.awayTeamId} size={18} />
+                        <span>{away?.franchise.shortName}</span>
+                      </span>
                       <span className="font-mono text-slate-200">{m.awayScore}</span>
                     </div>
                   </div>

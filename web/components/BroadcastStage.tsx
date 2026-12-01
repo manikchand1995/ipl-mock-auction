@@ -13,6 +13,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import TeamLogo from './TeamLogo';
 import { AUCTION_SET_LABELS } from '@shared/constants';
 import {
   formatINR,
@@ -516,10 +517,7 @@ export default function BroadcastStage({
                 </div>
                 {highestTeam ? (
                   <div className="mt-2 inline-flex items-center gap-2 rounded-full bg-slate-800 px-3 py-1 text-xs font-bold text-white">
-                    <span
-                      className="h-2.5 w-2.5 rounded-full"
-                      style={{ backgroundColor: highestTeam.franchise.primaryColor }}
-                    />
+                    <TeamLogo teamId={highestTeam.franchise.id} size={20} />
                     {highestTeam.franchise.name}
                   </div>
                 ) : (
