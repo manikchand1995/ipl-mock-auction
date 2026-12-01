@@ -4,7 +4,7 @@ import { Gavel, Users, Zap } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { IPL_FRANCHISES } from '@shared/constants';
-import { JoinSessionResponse } from '@shared/types';
+import { AuctionFormat, JoinSessionResponse } from '@shared/types';
 import { getSocket, saveSession } from '@/lib/socket';
 import RulesButton from '@/components/RulesModal';
 import TeamLogo from '@/components/TeamLogo';
@@ -14,7 +14,8 @@ export default function HomePage() {
   const router = useRouter();
   const [ownerName, setOwnerName] = useState('Manager');
   const [selectedTeamId, setSelectedTeamId] = useState('csk');
-  const [enableRetentions, setEnableRetentions] = useState(true);
+  const [auctionFormat, setAuctionFormat] =
+    useState<AuctionFormat>('OFFICIAL_2027');
   const [joinCode, setJoinCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -29,7 +30,11 @@ export default function HomePage() {
       {
         displayName: ownerName.trim() || 'Manager',
         preferredTeamId: selectedTeamId,
-        config: { mode, enableRetentionAndRTM: enableRetentions },
+        config: {
+          mode,
+          auctionFormat,
+          enableRetentionAndRTM: auctionFormat !== 'FRESH',
+        },
       },
       (res: JoinSessionResponse) => {
         setLoading(false);
@@ -182,33 +187,47 @@ export default function HomePage() {
               <label className="mb-1.5 block text-xs font-semibold text-slate-400">
                 Auction Format
               </label>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-3 gap-2">
                 <button
                   type="button"
-                  onClick={() => setEnableRetentions(false)}
+                  onClick={() => setAuctionFormat('FRESH')}
                   className={`rounded-xl border p-2.5 text-left transition ${
-                    !enableRetentions
+                    auctionFormat === 'FRESH'
                       ? 'border-amber-400 bg-amber-500/15 text-white'
                       : 'border-slate-800 bg-slate-950/70 text-slate-400 hover:border-slate-700'
                   }`}
                 >
                   <div className="text-xs font-bold">Fresh Auction</div>
-                  <div className="mt-0.5 text-[11px] opacity-80">
-                    ₹120 Cr • All players in pool
+                  <div className="mt-0.5 text-[10px] opacity-80">
+                    ₹120 Cr • Open pool
                   </div>
                 </button>
                 <button
                   type="button"
-                  onClick={() => setEnableRetentions(true)}
+                  onClick={() => setAuctionFormat('OFFICIAL_2027')}
                   className={`rounded-xl border p-2.5 text-left transition ${
-                    enableRetentions
+                    auctionFormat === 'OFFICIAL_2027'
                       ? 'border-emerald-400 bg-emerald-500/15 text-white'
                       : 'border-slate-800 bg-slate-950/70 text-slate-400 hover:border-slate-700'
                   }`}
                 >
                   <div className="text-xs font-bold">Official IPL 2027</div>
-                  <div className="mt-0.5 text-[11px] opacity-80">
-                    Retained squads &amp; purses
+                  <div className="mt-0.5 text-[10px] opacity-80">
+                    Retained squads
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAuctionFormat('MEGA_AUCTION')}
+                  className={`rounded-xl border p-2.5 text-left transition ${
+                    auctionFormat === 'MEGA_AUCTION'
+                      ? 'border-sky-400 bg-sky-500/15 text-white'
+                      : 'border-slate-800 bg-slate-950/70 text-slate-400 hover:border-slate-700'
+                  }`}
+                >
+                  <div className="text-xs font-bold">Mega (RTM)</div>
+                  <div className="mt-0.5 text-[10px] opacity-80">
+                    6 slots + RTM
                   </div>
                 </button>
               </div>

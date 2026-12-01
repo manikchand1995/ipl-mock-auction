@@ -316,6 +316,9 @@ export default function RoomPage() {
               wicketkeeperId,
             })
           }
+          onSetCustomLineup={(xiIds, impactId) =>
+            socket.emit('setCustomLineup', { xiIds, impactId })
+          }
           onPlayAgain={handleExitRoom}
         />
       )}

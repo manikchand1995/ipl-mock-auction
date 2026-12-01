@@ -664,3 +664,91 @@ test('gradeTeamSquad bestValueBuy selects an auctioned signing over retained pla
   assert.equal(grade.bestValueBuy?.acquiredVia, 'AUCTION');
   assert.equal(grade.bestValueBuy?.player.id, auctionBargain.id);
 });
+
+test('MEGA_AUCTION mode unlocks RTM cards, enforces 5 capped / 2 uncapped, and varies AI retentions', () => {
+  const pool = playersData as Player[];
+  const cskEligible = pool.filter((p) => p.previousTeamId === 'csk' && !p.isUncapped);
+  const engine = new AuctionEngine(
+    'MEGA01',
+    'host-tok',
+    { ...DEFAULT_ROOM_CONFIG, auctionFormat: 'MEGA_AUCTION', enableRetentionAndRTM: true },
+    { onStateChange: () => {}, onReaction: () => {} }
+  );
+  try {
+    engine.assignHumanToTeam('csk', 'host-tok', 'Host');
+    engine.startAuction();
+    assert.ok(engine.teams['mi'].squad.length <= 5);
+    assert.ok(engine.teams['mi'].rtmCardsRemaining >= 1);
+
+    if (cskEligible.length >= 6) {
+      const err6Capped = engine.submitHumanRetention(
+        'csk',
+        cskEligible.slice(0, 6).map((p) => p.id)
+      );
+      assert.equal(err6Capped, 'Max 5 capped retentions allowed');
+    }
+    const errValid = engine.submitHumanRetention(
+      'csk',
+      cskEligible.slice(0, 2).map((p) => p.id)
+    );
+    assert.equal(errValid, null);
+    assert.equal(engine.teams['csk'].rtmCardsRemaining, 4);
+  } finally {
+    engine.destroy();
+  }
+});
+
+test('gradeTeamSquad picks fixed IPL 2027 captain and prioritizes captaincy pedigree over raw OVR', () => {
+  const pool = playersData as Player[];
+  const ruturaj = pool.find((p) => p.name === 'Ruturaj Gaikwad')!;
+  const samson = pool.find((p) => p.name === 'Sanju Samson')!;
+  const filler = pool
+    .filter((p) => !p.isOverseas && p.ratings.overall <= 80 && p.id !== ruturaj.id && p.id !== samson.id)
+    .slice(0, 12);
+  const team = makeTeam({
+    franchise: IPL_FRANCHISES.find((f) => f.id === 'csk')!,
+    squad: [ruturaj, samson, ...filler].map((p) => ({
+      player: p,
+      priceLakhs: 100,
+      acquiredVia: 'RETENTION' as const,
+    })),
+  });
+  const grade = gradeTeamSquad(team);
+  assert.equal(grade.captainId, ruturaj.id);
+  assert.equal(grade.viceCaptainId, samson.id);
+});
+
+test('setCustomLineup updates Playing XI batting order and Impact Player post-auction', () => {
+  const pool = playersData as Player[];
+  const indianPool = pool.filter((p) => !p.isOverseas);
+  const squad = indianPool.slice(0, 15).map((p) => ({
+    player: p,
+    priceLakhs: 100,
+    acquiredVia: 'AUCTION' as const,
+  }));
+  const engine = new AuctionEngine(
+    'LINE01',
+    'host-tok',
+    DEFAULT_ROOM_CONFIG,
+    { onStateChange: () => {}, onReaction: () => {} }
+  );
+  try {
+    engine.assignHumanToTeam('csk', 'host-tok', 'Host');
+    engine.teams['csk'].squad = squad;
+    engine.completeAuction();
+    const wk = squad.find((s) => s.player.role === 'WK') ?? squad[0];
+    const others = squad.filter((s) => s.player.id !== wk.player.id);
+    const customXI = [wk, ...others.slice(0, 10)].map((s) => s.player.id);
+    const customImp = others[10].player.id;
+
+    const err = engine.setCustomLineup('csk', customXI, customImp);
+    assert.equal(err, null);
+    assert.deepEqual(
+      engine.grades?.['csk'].playingXI.map((x) => x.player.id),
+      customXI
+    );
+    assert.equal(engine.grades?.['csk'].impactPlayer?.player.id, customImp);
+  } finally {
+    engine.destroy();
+  }
+});

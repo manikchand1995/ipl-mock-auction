@@ -1,6 +1,6 @@
 'use client';
 
-import { Award, Play, RotateCcw, Sparkles, TrendingUp } from 'lucide-react';
+import { ArrowDown, ArrowLeftRight, ArrowUp, Play, RotateCcw, Sparkles, TrendingUp } from 'lucide-react';
 import { useState } from 'react';
 import { formatINR, PLAYING_ROLE_LABELS } from '@shared/rules';
 import { PublicRoomState } from '@shared/types';
@@ -17,6 +17,7 @@ interface PostAuctionViewProps {
     viceCaptainId: string | null,
     wicketkeeperId?: string | null
   ) => void;
+  onSetCustomLineup?: (xiIds: string[], impactId: string | null) => void;
   onPlayAgain: () => void;
 }
 
@@ -25,6 +26,7 @@ export default function PostAuctionView({
   playerToken,
   onSimulateSeason,
   onSetLeadership,
+  onSetCustomLineup,
   onPlayAgain,
 }: PostAuctionViewProps) {
   const myTeam = Object.values(state.teams).find(
@@ -34,6 +36,10 @@ export default function PostAuctionView({
     myTeam?.franchise.id || 'csk'
   );
   const [selectedPlayerId, setSelectedPlayerId] = useState<string | null>(null);
+  const [swapSource, setSwapSource] = useState<
+    { type: 'XI'; id: string } | { type: 'IMP' } | null
+  >(null);
+  const [lineupError, setLineupError] = useState<string | null>(null);
 
   const grades = state.grades || {};
   const rankedTeams = Object.values(state.teams).sort(
@@ -259,6 +265,57 @@ export default function PostAuctionView({
                         >
                           WK
                         </button>
+                        {onSetCustomLineup && (
+                          <>
+                            <button
+                              type="button"
+                              disabled={idx === 0}
+                              onClick={() => {
+                                setLineupError(null);
+                                const ids = activeGrade.playingXI.map((x) => x.player.id);
+                                [ids[idx - 1], ids[idx]] = [ids[idx], ids[idx - 1]];
+                                onSetCustomLineup(ids, activeGrade.impactPlayer?.player.id ?? null);
+                              }}
+                              className="rounded bg-slate-800 px-1 py-0.5 text-slate-400 hover:bg-slate-700 hover:text-white disabled:opacity-30"
+                              title="Move up in batting order"
+                            >
+                              <ArrowUp className="h-3 w-3" />
+                            </button>
+                            <button
+                              type="button"
+                              disabled={idx === activeGrade.playingXI.length - 1}
+                              onClick={() => {
+                                setLineupError(null);
+                                const ids = activeGrade.playingXI.map((x) => x.player.id);
+                                [ids[idx], ids[idx + 1]] = [ids[idx + 1], ids[idx]];
+                                onSetCustomLineup(ids, activeGrade.impactPlayer?.player.id ?? null);
+                              }}
+                              className="rounded bg-slate-800 px-1 py-0.5 text-slate-400 hover:bg-slate-700 hover:text-white disabled:opacity-30"
+                              title="Move down in batting order"
+                            >
+                              <ArrowDown className="h-3 w-3" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setLineupError(null);
+                                setSwapSource(
+                                  swapSource?.type === 'XI' && swapSource.id === item.player.id
+                                    ? null
+                                    : { type: 'XI', id: item.player.id }
+                                );
+                              }}
+                              className={`rounded px-1 py-0.5 transition ${
+                                swapSource?.type === 'XI' && swapSource.id === item.player.id
+                                  ? 'bg-sky-400 text-slate-950'
+                                  : 'bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white'
+                              }`}
+                              title="Swap with a bench player"
+                            >
+                              <ArrowLeftRight className="h-3 w-3" />
+                            </button>
+                          </>
+                        )}
                       </div>
                     )}
                     <span className="shrink-0 whitespace-nowrap font-mono text-amber-300">
@@ -307,13 +364,46 @@ export default function PostAuctionView({
                         </div>
                       </div>
                     </div>
-                    <span className="font-mono text-amber-300">
-                      {formatINR(imp.priceLakhs)}
-                    </span>
+                    <div className="flex items-center gap-1.5">
+                      {isMyActiveTeam && onSetCustomLineup && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setLineupError(null);
+                            setSwapSource(
+                              swapSource?.type === 'IMP' ? null : { type: 'IMP' }
+                            );
+                          }}
+                          className={`rounded px-1.5 py-0.5 text-[10px] font-bold transition ${
+                            swapSource?.type === 'IMP'
+                              ? 'bg-sky-400 text-slate-950'
+                              : 'bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white'
+                          }`}
+                          title="Swap Impact Player with a bench player"
+                        >
+                          <ArrowLeftRight className="h-3 w-3" />
+                        </button>
+                      )}
+                      <span className="shrink-0 whitespace-nowrap font-mono text-amber-300">
+                        {formatINR(imp.priceLakhs)}
+                      </span>
+                    </div>
                   </div>
                 );
               })()}
             </div>
+
+            {lineupError && (
+              <p className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 text-xs text-rose-300">
+                {lineupError}
+              </p>
+            )}
+            {swapSource && isMyActiveTeam && (
+              <p className="rounded-lg border border-sky-500/40 bg-sky-500/10 px-3 py-1.5 text-xs text-sky-300">
+                Select a bench player below to swap in{' '}
+                {swapSource.type === 'IMP' ? 'as Impact Player' : 'to Playing XI'}.
+              </p>
+            )}
 
             {/* Full Bench / Reserves */}
             {(() => {
@@ -366,9 +456,67 @@ export default function PostAuctionView({
                               {item.acquiredVia === 'RTM' ? ' • RTM' : ''}
                             </div>
                           </div>
-                          <span className="font-mono text-emerald-400">
-                            {formatINR(item.priceLakhs)}
-                          </span>
+                          <div className="flex items-center gap-2">
+                            {isMyActiveTeam && onSetCustomLineup && swapSource && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const xiIds = activeGrade.playingXI.map((x) => x.player.id);
+                                  const currentImpId =
+                                    activeGrade.impactPlayer?.player.id ?? null;
+                                  let nextXI = [...xiIds];
+                                  let nextImp = currentImpId;
+                                  if (swapSource.type === 'IMP') {
+                                    nextImp = item.player.id;
+                                  } else {
+                                    nextXI = xiIds.map((id) =>
+                                      id === swapSource.id ? item.player.id : id
+                                    );
+                                  }
+                                  const xiPlayers = nextXI
+                                    .map((id) =>
+                                      activeTeam.squad.find((s) => s.player.id === id)
+                                    )
+                                    .filter(Boolean);
+                                  const osXI = xiPlayers.filter(
+                                    (s) => s!.player.isOverseas
+                                  ).length;
+                                  if (osXI > 4) {
+                                    setLineupError('Max 4 overseas players allowed in Playing XI.');
+                                    return;
+                                  }
+                                  if (!xiPlayers.some((s) => s!.player.role === 'WK')) {
+                                    setLineupError('Playing XI must include at least 1 Wicketkeeper.');
+                                    return;
+                                  }
+                                  if (nextImp) {
+                                    const impObj = activeTeam.squad.find(
+                                      (s) => s.player.id === nextImp
+                                    );
+                                    if (impObj?.player.isOverseas && osXI >= 4) {
+                                      setLineupError(
+                                        'Overseas Impact Sub not allowed with 4 overseas starters.'
+                                      );
+                                      return;
+                                    }
+                                    if (nextImp === captainId || nextImp === viceCaptainId) {
+                                      setLineupError('Captain/Vice-Captain cannot be Impact Sub.');
+                                      return;
+                                    }
+                                  }
+                                  setLineupError(null);
+                                  setSwapSource(null);
+                                  onSetCustomLineup(nextXI, nextImp);
+                                }}
+                                className="rounded bg-sky-500/20 px-2 py-0.5 text-[10px] font-bold text-sky-300 hover:bg-sky-500/30"
+                              >
+                                Swap In
+                              </button>
+                            )}
+                            <span className="shrink-0 whitespace-nowrap font-mono text-emerald-400">
+                              {formatINR(item.priceLakhs)}
+                            </span>
+                          </div>
                         </div>
                         );
                       })}

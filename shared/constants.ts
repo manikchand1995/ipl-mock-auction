@@ -155,6 +155,7 @@ export const IPL_FRANCHISES: Franchise[] = [
 
 export const DEFAULT_ROOM_CONFIG: RoomConfig = {
   mode: 'SINGLE_PLAYER',
+  auctionFormat: 'OFFICIAL_2027',
   totalPurseLakhs: 12000, // ₹120 Cr
   minSquadSize: 18,
   maxSquadSize: 25,
@@ -668,3 +669,74 @@ export function getIPL2027RetainedPriceLakhs(
   if (unknownCount <= 0) return 30;
   return Math.max(30, Math.round(Math.max(0, totalSpent - knownSum) / unknownCount));
 }
+
+// Fixed IPL 2027 Franchise Captains & Vice-Captains (applied when present in the team's XI)
+export const IPL_2027_CAPTAINS: Record<string, string> = {
+  csk: 'Ruturaj Gaikwad',
+  mi: 'Rohit Sharma',
+  rcb: 'Rajat Patidar',
+  kkr: 'Rinku Singh',
+  srh: 'Pat Cummins',
+  dc: 'Axar Patel',
+  pbks: 'Shreyas Iyer',
+  gt: 'Shubman Gill',
+  lsg: 'Mitchell Marsh',
+  rr: 'Riyan Parag',
+};
+
+export const IPL_2027_VICE_CAPTAINS: Record<string, string> = {
+  csk: 'Sanju Samson',
+  mi: 'Suryakumar Yadav',
+  rcb: 'Virat Kohli',
+  kkr: 'Sunil Narine',
+  srh: 'Abhishek Sharma',
+  dc: 'KL Rahul',
+  pbks: 'Hardik Pandya',
+  gt: 'Rashid Khan',
+  lsg: 'Aiden Markram',
+  rr: 'Ravindra Jadeja',
+};
+
+// Captaincy pedigree score (0-100) based on IPL/international leadership experience, NOT batting/bowling skill
+export const CAPTAINCY_PEDIGREE: Record<string, number> = {
+  'rohit sharma': 99,
+  'shreyas iyer': 98,
+  'pat cummins': 97,
+  'suryakumar yadav': 95,
+  'hardik pandya': 95,
+  'shubman gill': 94,
+  'ruturaj gaikwad': 93,
+  'kl rahul': 93,
+  'rishabh pant': 92,
+  'sanju samson': 92,
+  'virat kohli': 91,
+  'rajat patidar': 90,
+  'axar patel': 90,
+  'jos buttler': 90,
+  'aiden markram': 89,
+  'mitchell marsh': 88,
+  'riyan parag': 87,
+  'rashid khan': 86,
+  'nicholas pooran': 85,
+  'jasprit bumrah': 84,
+  'ravindra jadeja': 83,
+  'david miller': 82,
+  'dasun shanaka': 81,
+  'mitchell santner': 80,
+  'rinku singh': 78,
+  'sunil narine': 76,
+  'jitesh sharma': 75,
+  'abhishek sharma': 74,
+  'ishan kishan': 74,
+  'tilak varma': 73,
+  'yashasvi jaiswal': 72,
+  'krunal pandya': 72,
+  'devdutt padikkal': 68,
+  'shashank singh': 68,
+  'ayush badoni': 68,
+  'dhruv jurel': 67,
+  'nitish kumar reddy': 66,
+  'bhuvneshwar kumar': 66,
+  'mohammed siraj': 64,
+  'arshdeep singh': 64,
+};

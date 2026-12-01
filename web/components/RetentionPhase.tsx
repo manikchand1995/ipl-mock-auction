@@ -8,7 +8,7 @@ import {
   IPL_2027_RETAINED_NAMES,
 } from '@shared/constants';
 import playersData from '@shared/data/players.json';
-import { formatINR } from '@shared/rules';
+import { calculateRetentionCostLakhs, formatINR } from '@shared/rules';
 import { Player, PublicRoomState } from '@shared/types';
 
 interface RetentionPhaseProps {
@@ -36,14 +36,16 @@ export default function RetentionPhase({
       .sort((a, b) => b.ratings.overall - a.ratings.overall);
   }, [myTeam]);
 
+  const isMegaAuction = state.config.auctionFormat === 'MEGA_AUCTION';
+
   const officialRetainedIds = useMemo(() => {
-    if (!myTeam) return [];
+    if (!myTeam || isMegaAuction) return [];
     const names = IPL_2027_RETAINED_NAMES[myTeam.franchise.id] ?? [];
     const nameSet = new Set(names.map((n) => n.toLowerCase()));
     return eligiblePlayers
       .filter((p) => nameSet.has(p.name.toLowerCase()))
       .map((p) => p.id);
-  }, [myTeam, eligiblePlayers]);
+  }, [myTeam, eligiblePlayers, isMegaAuction]);
 
   const [selectedIds, setSelectedIds] = useState<string[]>(officialRetainedIds);
   const [initializedTeamId, setInitializedTeamId] = useState<string | null>(
@@ -72,11 +74,18 @@ export default function RetentionPhase({
       getIPL2027RetainedPriceLakhs(teamId, name, state.config.totalPurseLakhs)
     );
   }, 0);
-  const purseEnteringAuction = Math.min(
-    state.config.totalPurseLakhs,
-    officialPurse + releasedRefund
-  );
-  const totalCost = Math.max(0, state.config.totalPurseLakhs - purseEnteringAuction);
+  const megaCost = calculateRetentionCostLakhs(selectedPlayers);
+  const purseEnteringAuction = isMegaAuction
+    ? Math.max(0, state.config.totalPurseLakhs - megaCost)
+    : Math.min(state.config.totalPurseLakhs, officialPurse + releasedRefund);
+  const totalCost = isMegaAuction
+    ? megaCost
+    : Math.max(0, state.config.totalPurseLakhs - purseEnteringAuction);
+  const rtmUnlocked = isMegaAuction
+    ? Math.max(0, state.config.maxRetentionsAndRTM - selectedIds.length)
+    : 0;
+  const cappedCount = selectedPlayers.filter((p) => !p.isUncapped).length;
+  const uncappedCount = selectedPlayers.filter((p) => p.isUncapped).length;
 
   const isLocked = myTeam
     ? state.retentionReadyTeams.includes(myTeam.franchise.id)
@@ -101,7 +110,14 @@ export default function RetentionPhase({
     } else {
       const candidate = eligiblePlayers.find((p) => p.id === id);
       if (!candidate) return;
-      if (candidate.isOverseas && overseasCount >= state.config.maxOverseas) {
+      if (isMegaAuction) {
+        if (selectedIds.length >= state.config.maxRetentionsAndRTM) return;
+        if (candidate.isUncapped && uncappedCount >= 2) return;
+        if (!candidate.isUncapped && cappedCount >= 5) return;
+      } else if (
+        candidate.isOverseas &&
+        overseasCount >= state.config.maxOverseas
+      ) {
         return;
       }
       setSelectedIds([...selectedIds, id]);
@@ -113,18 +129,25 @@ export default function RetentionPhase({
       <div className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-900/90 p-5 md:flex-row md:items-center">
         <div>
           <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-amber-400 uppercase">
-            <Shield className="h-4 w-4" /> IPL 2027 Mini Auction — Retention Phase
+            <Shield className="h-4 w-4" />{' '}
+            {isMegaAuction
+              ? 'Mega Auction — Retention & RTM Phase'
+              : 'IPL 2027 Mini Auction — Retention Phase'}
           </div>
           <h1 className="mt-1 text-2xl font-bold text-white">
             {myTeam
-              ? `${myTeam.franchise.name} — Retained Squad`
+              ? `${myTeam.franchise.name} — ${isMegaAuction ? 'Retain Core Players' : 'Retained Squad'}`
               : 'Waiting for Managers to Lock Retentions'}
           </h1>
           <p className="mt-1 text-xs text-slate-400">
-            Official IPL 2027 retained players are pre-selected. Uncheck any player to release them and free up purse before locking.
+            {isMegaAuction
+              ? `Retain up to ${state.config.maxRetentionsAndRTM} players. Unused slots become RTM Cards in the live auction.`
+              : 'Official IPL 2027 retained players are pre-selected. Uncheck any player to release them and free up purse before locking.'}
             {myTeam && (
               <span className="ml-2 text-slate-300">
-                (Retained {selectedIds.length} • Overseas {overseasCount}/{state.config.maxOverseas})
+                {isMegaAuction
+                  ? `(Capped ${cappedCount}/5 • Uncapped ${uncappedCount}/2 • RTM ${rtmUnlocked})`
+                  : `(Retained ${selectedIds.length} • Overseas ${overseasCount}/${state.config.maxOverseas})`}
               </span>
             )}
           </p>
@@ -201,9 +224,13 @@ export default function RetentionPhase({
             </div>
           </div>
           <div>
-            <div className="text-xs text-slate-400">Retained Players</div>
+            <div className="text-xs text-slate-400">
+              {isMegaAuction ? 'RTM Cards Unlocked' : 'Retained Players'}
+            </div>
             <div className="font-mono text-xl font-bold text-amber-300">
-              {selectedIds.length} Players
+              {isMegaAuction
+                ? `${rtmUnlocked} Cards`
+                : `${selectedIds.length} Players`}
             </div>
           </div>
         </div>

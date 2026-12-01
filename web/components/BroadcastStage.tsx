@@ -17,7 +17,9 @@ import TeamLogo from './TeamLogo';
 import { AUCTION_SET_LABELS } from '@shared/constants';
 import {
   formatINR,
+  getMaxAllowedBidLakhs,
   getNextBidAmountLakhs,
+  getOverseasCount,
   PLAYING_ROLE_LABELS,
   validateBid,
 } from '@shared/rules';
@@ -610,6 +612,31 @@ export default function BroadcastStage({
                       {bidCheck.reason}
                     </p>
                   )}
+                  {myTeam && (() => {
+                    const maxSafe = getMaxAllowedBidLakhs(myTeam, state.config);
+                    const osCount = getOverseasCount(myTeam);
+                    const wkCount = myTeam.squad.filter((s) => s.player.role === 'WK').length;
+                    const bowlCount = myTeam.squad.filter(
+                      (s) => s.player.role === 'BOWL' || s.player.role === 'AR'
+                    ).length;
+                    const needs: string[] = [];
+                    if (wkCount < 1) needs.push('1 WK');
+                    if (bowlCount < 5) needs.push(`${5 - bowlCount} Bowl/AR`);
+                    return (
+                      <div className="flex flex-wrap items-center justify-between gap-1.5 rounded-lg border border-slate-800/80 bg-slate-900/70 px-2.5 py-1.5 text-[11px] text-slate-400">
+                        <span>
+                          Max Bid:{' '}
+                          <strong className="font-mono text-emerald-400">
+                            {formatINR(maxSafe)}
+                          </strong>
+                        </span>
+                        <span>
+                          {needs.length > 0 ? `Need: ${needs.join(', ')}` : 'Core balanced'} • OS{' '}
+                          {osCount}/{state.config.maxOverseas}
+                        </span>
+                      </div>
+                    );
+                  })()}
                 </>
               )}
             </div>

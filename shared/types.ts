@@ -118,10 +118,15 @@ export interface TeamState {
   captainId?: string | null;
   viceCaptainId?: string | null;
   wicketkeeperId?: string | null;
+  customXIIds?: string[];
+  customImpactId?: string | null;
 }
+
+export type AuctionFormat = 'OFFICIAL_2027' | 'FRESH' | 'MEGA_AUCTION';
 
 export interface RoomConfig {
   mode: 'SINGLE_PLAYER' | 'MULTIPLAYER';
+  auctionFormat?: AuctionFormat;
   totalPurseLakhs: number; // Default 12000 (₹120 Cr)
   minSquadSize: number; // Default 18
   maxSquadSize: number; // Default 25

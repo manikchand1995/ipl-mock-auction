@@ -1,3 +1,8 @@
+import {
+  CAPTAINCY_PEDIGREE,
+  IPL_2027_CAPTAINS,
+  IPL_2027_VICE_CAPTAINS,
+} from '../shared/constants';
 import { sortPlayingXIByOrder } from '../shared/rules';
 import { AcquiredPlayer, TeamGrade, TeamState } from '../shared/types';
 
@@ -112,6 +117,18 @@ export function gradeTeamSquad(team: TeamState): TeamGrade {
   const orderedXI = sortPlayingXIByOrder(playingXI);
   playingXI.splice(0, playingXI.length, ...orderedXI);
 
+  // If manager customized Playing XI order, honor it cleanly
+  if (team.customXIIds && team.customXIIds.length === 11) {
+    const squadMap = new Map(team.squad.map((s) => [s.player.id, s]));
+    const customXI = team.customXIIds
+      .map((id) => squadMap.get(id))
+      .filter((s): s is AcquiredPlayer => Boolean(s));
+    if (customXI.length === 11) {
+      playingXI.splice(0, playingXI.length, ...customXI);
+      overseasInXI = playingXI.filter((p) => p.player.isOverseas).length;
+    }
+  }
+
   // 7. Pick Impact Player wisely from remaining squad (respecting max 4 overseas rule,
   // excluding C/VC, and prioritizing pure specialists over AR/WK)
   const xiIds = new Set(playingXI.map((p) => p.player.id));
@@ -125,6 +142,10 @@ export function gradeTeamSquad(team: TeamState): TeamGrade {
       item.player.id !== team.viceCaptainId &&
       (!item.player.isOverseas || overseasInXI < 4)
   );
+  const customImpact =
+    team.customImpactId !== undefined
+      ? eligibleImpactPool.find((i) => i.player.id === team.customImpactId) ?? null
+      : null;
   const needBowlImpact = xiBowlingCount < 6;
   const preferredImpact = needBowlImpact
     ? eligibleImpactPool.find((item) => item.player.role === 'BOWL') ??
@@ -137,7 +158,10 @@ export function gradeTeamSquad(team: TeamState): TeamGrade {
             item.player.ratings.batting - item.player.ratings.bowling >= 20)
       ) ??
       eligibleImpactPool.find((item) => item.player.role === 'AR');
-  const impactPlayer = preferredImpact ?? eligibleImpactPool[0] ?? null;
+  const impactPlayer =
+    team.customImpactId !== undefined
+      ? customImpact
+      : preferredImpact ?? eligibleImpactPool[0] ?? null;
 
   // Compute sub-scores from XI
   const batters = playingXI.filter((p) => ['BAT', 'WK', 'AR'].includes(p.player.role));
@@ -325,24 +349,43 @@ export function gradeTeamSquad(team: TeamState): TeamGrade {
 
   const leadershipPool = playingXI.length >= 2 ? playingXI : team.squad;
   const rankedLeaders = [...leadershipPool].sort((a, b) => {
-    const score = (p: AcquiredPlayer) =>
-      p.player.ratings.overall +
-      (!p.player.isUncapped ? 4 : -6) +
-      (!p.player.isOverseas ? 2 : 0) +
-      (p.player.role === 'WK' || p.player.role === 'AR' ? 1.5 : 0);
+    const score = (p: AcquiredPlayer) => {
+      const pedigree = CAPTAINCY_PEDIGREE[p.player.name.toLowerCase()] ?? 35;
+      return (
+        pedigree +
+        (!p.player.isUncapped ? 6 : -12) +
+        (!p.player.isOverseas ? 3 : 0) +
+        (p.player.role === 'BOWL' ? -4 : 2) +
+        p.player.ratings.overall * 0.1
+      );
+    };
     return score(b) - score(a);
   });
   const squadIdSet = new Set(team.squad.map((s) => s.player.id));
+  const fixedCaptainName = IPL_2027_CAPTAINS[team.franchise.id]?.toLowerCase();
+  const fixedCaptain = fixedCaptainName
+    ? leadershipPool.find((p) => p.player.name.toLowerCase() === fixedCaptainName)
+    : undefined;
   const captainId =
     team.captainId && squadIdSet.has(team.captainId)
       ? team.captainId
-      : rankedLeaders[0]?.player.id ?? null;
+      : fixedCaptain?.player.id ?? rankedLeaders[0]?.player.id ?? null;
+
+  const fixedVcName = IPL_2027_VICE_CAPTAINS[team.franchise.id]?.toLowerCase();
+  const fixedVc = fixedVcName
+    ? leadershipPool.find(
+        (p) =>
+          p.player.name.toLowerCase() === fixedVcName && p.player.id !== captainId
+      )
+    : undefined;
   const viceCaptainId =
     team.viceCaptainId &&
     squadIdSet.has(team.viceCaptainId) &&
     team.viceCaptainId !== captainId
       ? team.viceCaptainId
-      : rankedLeaders.find((p) => p.player.id !== captainId)?.player.id ?? null;
+      : fixedVc?.player.id ??
+        rankedLeaders.find((p) => p.player.id !== captainId)?.player.id ??
+        null;
 
   const wkPool = playingXI.filter((p) => p.player.role === 'WK');
   const squadWkPool = team.squad.filter((p) => p.player.role === 'WK');

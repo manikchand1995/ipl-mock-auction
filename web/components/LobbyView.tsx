@@ -371,39 +371,69 @@ export default function LobbyView({
               <div className="text-xs font-semibold text-slate-400">
                 Auction Format
               </div>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-3 gap-1.5">
                 <button
                   type="button"
                   disabled={!isHost}
                   onClick={() =>
-                    onUpdateConfig({ enableRetentionAndRTM: false })
+                    onUpdateConfig({
+                      auctionFormat: 'FRESH',
+                      enableRetentionAndRTM: false,
+                    })
                   }
-                  className={`rounded-xl border p-2.5 text-left transition disabled:cursor-not-allowed disabled:opacity-60 ${
-                    !state.config.enableRetentionAndRTM
+                  className={`rounded-xl border p-2 text-left transition disabled:cursor-not-allowed disabled:opacity-60 ${
+                    (state.config.auctionFormat ??
+                      (state.config.enableRetentionAndRTM ? 'OFFICIAL_2027' : 'FRESH')) ===
+                    'FRESH'
                       ? 'border-amber-400 bg-amber-500/15 text-white'
                       : 'border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700'
                   }`}
                 >
-                  <div className="text-xs font-bold">Fresh Auction</div>
-                  <div className="mt-0.5 text-[11px] opacity-80">
-                    ₹120 Cr purse • 0 retentions
+                  <div className="text-[11px] font-bold">Fresh</div>
+                  <div className="mt-0.5 text-[10px] opacity-80">
+                    ₹120 Cr
                   </div>
                 </button>
                 <button
                   type="button"
                   disabled={!isHost}
                   onClick={() =>
-                    onUpdateConfig({ enableRetentionAndRTM: true })
+                    onUpdateConfig({
+                      auctionFormat: 'OFFICIAL_2027',
+                      enableRetentionAndRTM: true,
+                    })
                   }
-                  className={`rounded-xl border p-2.5 text-left transition disabled:cursor-not-allowed disabled:opacity-60 ${
-                    state.config.enableRetentionAndRTM
+                  className={`rounded-xl border p-2 text-left transition disabled:cursor-not-allowed disabled:opacity-60 ${
+                    (state.config.auctionFormat ??
+                      (state.config.enableRetentionAndRTM ? 'OFFICIAL_2027' : 'FRESH')) ===
+                    'OFFICIAL_2027'
                       ? 'border-emerald-400 bg-emerald-500/15 text-white'
                       : 'border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700'
                   }`}
                 >
-                  <div className="text-xs font-bold">Official IPL 2027</div>
-                  <div className="mt-0.5 text-[11px] opacity-80">
-                    Official retentions &amp; purses
+                  <div className="text-[11px] font-bold">IPL 2027</div>
+                  <div className="mt-0.5 text-[10px] opacity-80">
+                    Official
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  disabled={!isHost}
+                  onClick={() =>
+                    onUpdateConfig({
+                      auctionFormat: 'MEGA_AUCTION',
+                      enableRetentionAndRTM: true,
+                    })
+                  }
+                  className={`rounded-xl border p-2 text-left transition disabled:cursor-not-allowed disabled:opacity-60 ${
+                    state.config.auctionFormat === 'MEGA_AUCTION'
+                      ? 'border-sky-400 bg-sky-500/15 text-white'
+                      : 'border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700'
+                  }`}
+                >
+                  <div className="text-[11px] font-bold">Mega RTM</div>
+                  <div className="mt-0.5 text-[10px] opacity-80">
+                    6 + RTM
                   </div>
                 </button>
               </div>

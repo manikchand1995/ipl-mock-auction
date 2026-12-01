@@ -10,6 +10,7 @@ import {
   IPL_FRANCHISES,
 } from '../shared/constants';
 import {
+  calculateRetentionCostLakhs,
   formatINR,
   getBidIncrementLakhs,
   getMaxAllowedBidLakhs,
@@ -90,6 +91,7 @@ export class AuctionEngine {
     this.callbacks = callbacks;
 
     IPL_FRANCHISES.forEach((franchise, idx) => {
+      const fmt = this.effectiveFormat;
       this.teams[franchise.id] = {
         franchise,
         ownerType: 'AI',
@@ -97,13 +99,20 @@ export class AuctionEngine {
         playerToken: null,
         isConnected: true,
         aiPersonality: AI_PERSONALITIES[idx % AI_PERSONALITIES.length],
-        remainingPurseLakhs: this.config.enableRetentionAndRTM
-          ? (IPL_2027_PURSE_LAKHS[franchise.id] ?? this.config.totalPurseLakhs)
-          : this.config.totalPurseLakhs,
-        rtmCardsRemaining: 0,
+        remainingPurseLakhs:
+          fmt === 'OFFICIAL_2027'
+            ? (IPL_2027_PURSE_LAKHS[franchise.id] ?? this.config.totalPurseLakhs)
+            : this.config.totalPurseLakhs,
+        rtmCardsRemaining:
+          fmt === 'MEGA_AUCTION' ? this.config.maxRetentionsAndRTM : 0,
         squad: [],
       };
     });
+  }
+
+  private get effectiveFormat(): 'OFFICIAL_2027' | 'FRESH' | 'MEGA_AUCTION' {
+    if (this.config.auctionFormat) return this.config.auctionFormat;
+    return this.config.enableRetentionAndRTM ? 'OFFICIAL_2027' : 'FRESH';
   }
 
   public getPublicState(): PublicRoomState {
@@ -155,20 +164,35 @@ export class AuctionEngine {
   public updateConfig(newConfig: Partial<RoomConfig>): void {
     if (this.phase !== 'LOBBY') return;
     const merged = { ...this.config, ...newConfig };
+    const nextFormat =
+      newConfig.auctionFormat ??
+      (newConfig.enableRetentionAndRTM !== undefined
+        ? newConfig.enableRetentionAndRTM
+          ? merged.auctionFormat === 'MEGA_AUCTION'
+            ? 'MEGA_AUCTION'
+            : 'OFFICIAL_2027'
+          : 'FRESH'
+        : merged.auctionFormat ??
+          (merged.enableRetentionAndRTM ? 'OFFICIAL_2027' : 'FRESH'));
+    const nextEnableRetention = nextFormat !== 'FRESH';
     const minSquad = Math.min(20, Math.max(11, Math.round(merged.minSquadSize || 18)));
     const maxSquad = Math.min(30, Math.max(minSquad, Math.max(18, Math.round(merged.maxSquadSize || 25))));
     const bidTimer = Math.min(25, Math.max(5, Math.round(merged.bidTimerSeconds || 12)));
     this.config = {
       ...merged,
+      auctionFormat: nextFormat,
+      enableRetentionAndRTM: nextEnableRetention,
       minSquadSize: minSquad,
       maxSquadSize: maxSquad,
       bidTimerSeconds: bidTimer,
     };
     for (const team of Object.values(this.teams)) {
-      team.remainingPurseLakhs = this.config.enableRetentionAndRTM
-        ? (IPL_2027_PURSE_LAKHS[team.franchise.id] ?? this.config.totalPurseLakhs)
-        : this.config.totalPurseLakhs;
-      team.rtmCardsRemaining = 0;
+      team.remainingPurseLakhs =
+        nextFormat === 'OFFICIAL_2027'
+          ? (IPL_2027_PURSE_LAKHS[team.franchise.id] ?? this.config.totalPurseLakhs)
+          : this.config.totalPurseLakhs;
+      team.rtmCardsRemaining =
+        nextFormat === 'MEGA_AUCTION' ? this.config.maxRetentionsAndRTM : 0;
     }
     this.emitState();
   }
@@ -298,6 +322,60 @@ export class AuctionEngine {
   }
 
   private autoSelectAIRetentionForTeam(team: TeamState): void {
+    if (this.effectiveFormat === 'MEGA_AUCTION') {
+      const retainedIds = new Set<string>();
+      const eligible = (playersData as Player[])
+        .filter(
+          (p) =>
+            p.previousTeamId === team.franchise.id &&
+            (p.isUncapped ? p.ratings.overall >= 76 : p.ratings.overall >= 84)
+        )
+        .sort((a, b) => b.ratings.overall - a.ratings.overall);
+
+      const r = Math.random();
+      let targetCount = r < 0.12 ? 1 : r < 0.34 ? 2 : r < 0.72 ? 3 : r < 0.9 ? 4 : 5;
+      if (team.aiPersonality === 'value_hunter') targetCount = Math.min(targetCount, 2);
+      else if (team.aiPersonality === 'aggressive' && targetCount < 3) targetCount = 3;
+
+      const limit = Math.min(targetCount, this.config.maxRetentionsAndRTM);
+      const chosen: Player[] = [];
+      let overseas = 0;
+      let cappedCount = 0;
+      let uncappedCount = 0;
+      const minCappedThresholds = [89, 87, 85, 85, 84];
+
+      for (const p of eligible) {
+        if (chosen.length >= limit) break;
+        if (p.isOverseas && overseas >= 2) continue;
+        if (p.isUncapped) {
+          if (uncappedCount >= 2) continue;
+        } else {
+          if (cappedCount >= 5) continue;
+          const threshold = minCappedThresholds[cappedCount] ?? 84;
+          if (p.ratings.overall < threshold) continue;
+        }
+        chosen.push(p);
+        if (p.isOverseas) overseas++;
+        if (p.isUncapped) uncappedCount++;
+        else cappedCount++;
+      }
+
+      while (chosen.length > 0) {
+        const cost = calculateRetentionCostLakhs(chosen);
+        if (cost <= team.remainingPurseLakhs - 3500) {
+          this.applyMegaAuctionRetentionsToTeam(team, chosen);
+          chosen.forEach((p) => retainedIds.add(p.id));
+          break;
+        }
+        chosen.pop();
+      }
+      this.retentionReadyTeams.add(team.franchise.id);
+      if (retainedIds.size > 0) {
+        this.playerQueue = this.playerQueue.filter((p) => !retainedIds.has(p.id));
+      }
+      return;
+    }
+
     const chosen = this.getOfficialRetainedPlayersForTeam(team.franchise.id);
     this.applyRetentionsToTeam(team, chosen);
     this.retentionReadyTeams.add(team.franchise.id);
@@ -320,12 +398,27 @@ export class AuctionEngine {
       .map((id) => allPlayers.find((p) => p.id === id))
       .filter((p): p is Player => Boolean(p && p.previousTeamId === teamId));
 
-    const overseasCount = chosen.filter((p) => p.isOverseas).length;
-    if (overseasCount > this.config.maxOverseas) {
-      return `Max ${this.config.maxOverseas} overseas players allowed`;
+    if (this.effectiveFormat === 'MEGA_AUCTION') {
+      if (chosen.length > this.config.maxRetentionsAndRTM) {
+        return `Max ${this.config.maxRetentionsAndRTM} retentions allowed`;
+      }
+      const cappedCount = chosen.filter((p) => !p.isUncapped).length;
+      const uncappedCount = chosen.filter((p) => p.isUncapped).length;
+      if (cappedCount > 5) return 'Max 5 capped retentions allowed';
+      if (uncappedCount > 2) return 'Max 2 uncapped retentions allowed';
+      const cost = calculateRetentionCostLakhs(chosen);
+      if (cost > team.remainingPurseLakhs - this.config.minSquadSize * 30) {
+        return 'Retention cost exceeds available purse';
+      }
+      this.applyMegaAuctionRetentionsToTeam(team, chosen);
+    } else {
+      const overseasCount = chosen.filter((p) => p.isOverseas).length;
+      if (overseasCount > this.config.maxOverseas) {
+        return `Max ${this.config.maxOverseas} overseas players allowed`;
+      }
+      this.applyRetentionsToTeam(team, chosen);
     }
 
-    this.applyRetentionsToTeam(team, chosen);
     const chosenSet = new Set(chosen.map((c) => c.id));
     this.playerQueue = this.playerQueue.filter((p) => !chosenSet.has(p.id));
     this.retentionReadyTeams.add(teamId);
@@ -340,6 +433,26 @@ export class AuctionEngine {
       this.emitState();
     }
     return null;
+  }
+
+  private applyMegaAuctionRetentionsToTeam(team: TeamState, players: Player[]): void {
+    let cappedIdx = 0;
+    const slabs = [1800, 1400, 1100, 1800, 1400, 400];
+    for (const p of players) {
+      const price = p.isUncapped
+        ? 400
+        : slabs[Math.min(cappedIdx++, slabs.length - 1)];
+      team.remainingPurseLakhs -= price;
+      team.squad.push({
+        player: p,
+        priceLakhs: price,
+        acquiredVia: 'RETENTION',
+      });
+    }
+    team.rtmCardsRemaining = Math.max(
+      0,
+      this.config.maxRetentionsAndRTM - players.length
+    );
   }
 
   private applyRetentionsToTeam(team: TeamState, players: Player[]): void {
@@ -1090,6 +1203,58 @@ export class AuctionEngine {
         `Auto-filled ${[...filledTeams].join(', ')} up to minimum ${this.config.minSquadSize} players from remaining pool at base price.`
       );
     }
+  }
+
+  public setCustomLineup(
+    teamId: string,
+    xiIds: string[],
+    impactId: string | null
+  ): string | null {
+    if (this.phase !== 'COMPLETED') {
+      return 'Lineup can only be edited post-auction';
+    }
+    const team = this.teams[teamId];
+    if (!team) return 'Invalid team';
+
+    const uniqueXI = Array.from(new Set(xiIds));
+    if (uniqueXI.length !== 11) {
+      return 'Playing XI must have exactly 11 players';
+    }
+    const squadMap = new Map(team.squad.map((s) => [s.player.id, s]));
+    const xiPlayers = uniqueXI
+      .map((id) => squadMap.get(id))
+      .filter((s): s is NonNullable<typeof s> => Boolean(s));
+    if (xiPlayers.length !== 11) {
+      return 'All Playing XI players must be in your squad';
+    }
+
+    const osInXI = xiPlayers.filter((s) => s.player.isOverseas).length;
+    if (osInXI > 4) return 'Max 4 overseas players allowed in Playing XI';
+    if (!xiPlayers.some((s) => s.player.role === 'WK')) {
+      return 'Playing XI must include at least 1 Wicketkeeper';
+    }
+
+    if (impactId) {
+      if (uniqueXI.includes(impactId)) {
+        return 'Impact Player cannot already be in Playing XI';
+      }
+      const imp = squadMap.get(impactId);
+      if (!imp) return 'Impact Player must be in your squad';
+      if (impactId === team.captainId || impactId === team.viceCaptainId) {
+        return 'Captain and Vice-Captain cannot be Impact Player';
+      }
+      if (imp.player.isOverseas && osInXI >= 4) {
+        return 'Overseas Impact Player not allowed when 4 overseas players start';
+      }
+    }
+
+    team.customXIIds = uniqueXI;
+    team.customImpactId = impactId;
+    if (this.grades) {
+      this.grades[teamId] = gradeTeamSquad(team);
+    }
+    this.emitState();
+    return null;
   }
 
   public setLeadership(
