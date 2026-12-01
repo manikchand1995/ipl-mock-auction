@@ -144,3 +144,15 @@ html.day-mode .text-rose-300,
 html.day-mode .text-rose-400 {
   color: #be123c !important;
 }
+
+html.day-mode .ipl-pill-badge {
+  background-color: #0f172a !important;
+  color: #fbbf24 !important;
+  border-color: #334155 !important;
+}
+
+html.day-mode .footer-author-name {
+  background-image: none !important;
+  color: #92400e !important;
+  -webkit-text-fill-color: #92400e !important;
+}

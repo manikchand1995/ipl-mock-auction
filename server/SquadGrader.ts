@@ -311,8 +311,10 @@ export function gradeTeamSquad(team: TeamState): TeamGrade {
     }
   }
 
+  const auctionedPool = team.squad.filter((p) => p.acquiredVia !== 'RETENTION');
+  const valuePool = auctionedPool.length > 0 ? auctionedPool : team.squad;
   const bestValueBuy =
-    [...team.squad].sort((a, b) => {
+    [...valuePool].sort((a, b) => {
       const valA = a.player.ratings.overall / Math.max(30, a.priceLakhs);
       const valB = b.player.ratings.overall / Math.max(30, b.priceLakhs);
       return valB - valA;

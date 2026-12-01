@@ -15,6 +15,7 @@ import FranchiseSidebar from '@/components/FranchiseSidebar';
 import LobbyView from '@/components/LobbyView';
 import PostAuctionView from '@/components/PostAuctionView';
 import RetentionPhase from '@/components/RetentionPhase';
+import RulesButton from '@/components/RulesModal';
 import ThemeToggle from '@/components/ThemeToggle';
 import { soundManager } from '@/components/SoundManager';
 import {
@@ -159,18 +160,30 @@ export default function RoomPage() {
               {error}
             </div>
           )}
+          <label htmlFor="invite-join-name" className="sr-only">
+            Your Manager Name
+          </label>
           <input
+            id="invite-join-name"
+            name="joinName"
             value={joinName}
             onChange={(e) => setJoinName(e.target.value)}
             placeholder="Your Manager Name"
             required
-            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none"
+            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
           />
           <button
             type="submit"
             className="w-full rounded-xl bg-amber-400 py-3 text-sm font-black text-slate-950 hover:bg-amber-300"
           >
             Enter Room
+          </button>
+          <button
+            type="button"
+            onClick={() => router.push('/')}
+            className="w-full rounded-xl border border-slate-700 bg-slate-800 py-2.5 text-xs font-semibold text-slate-200 transition hover:bg-slate-700"
+          >
+            ← Back to Home
           </button>
         </form>
       </main>
@@ -179,8 +192,15 @@ export default function RoomPage() {
 
   if (!state) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-sm text-slate-400">
-        Connecting to IPL Auction Room {roomCode}...
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 text-sm text-slate-400">
+        <span>Connecting to IPL Auction Room {roomCode}...</span>
+        <button
+          type="button"
+          onClick={() => router.push('/')}
+          className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700"
+        >
+          ← Back to Home
+        </button>
       </div>
     );
   }
@@ -230,7 +250,8 @@ export default function RoomPage() {
           </span>
         </div>
 
-        <div className="flex items-center gap-2.5 text-xs">
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <RulesButton className="px-2.5 py-1 text-[11px]" />
           <ThemeToggle className="px-2.5 py-1 text-[11px]" />
           {connected ? (
             <span className="flex items-center gap-1 text-emerald-400">
@@ -306,11 +327,11 @@ export default function RoomPage() {
         state.phase === 'UNSOLD_REVEAL' ||
         state.phase === 'PAUSED') && (
         <div className="safe-x mx-auto grid max-w-[1440px] gap-3 py-3 md:grid-cols-12 md:gap-4 md:py-4">
-          <div className="order-2 md:order-1 md:col-span-5 lg:col-span-3">
+          <div className="order-2 min-w-0 md:order-1 md:col-span-5 lg:col-span-3">
             <FranchiseSidebar state={state} playerToken={playerToken} />
           </div>
 
-          <div className="order-1 md:order-2 md:col-span-7 lg:col-span-6">
+          <div className="order-1 min-w-0 md:order-2 md:col-span-7 lg:col-span-6">
             <BroadcastStage
               state={state}
               playerToken={playerToken}
@@ -343,7 +364,7 @@ export default function RoomPage() {
             />
           </div>
 
-          <div className="order-3 md:col-span-12 lg:col-span-3">
+          <div className="order-3 min-w-0 md:col-span-12 lg:col-span-3">
             <ChatReactions
               messages={state.chatMessages}
               onSendChat={(text) => socket.emit('sendChat', { text })}

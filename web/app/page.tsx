@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { IPL_FRANCHISES } from '@shared/constants';
 import { JoinSessionResponse } from '@shared/types';
 import { getSocket, saveSession } from '@/lib/socket';
+import RulesButton from '@/components/RulesModal';
 import TeamLogo from '@/components/TeamLogo';
 import ThemeToggle from '@/components/ThemeToggle';
 
@@ -77,11 +78,12 @@ export default function HomePage() {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-5xl flex-col justify-center px-4 py-12">
-      <div className="mb-4 flex justify-end">
+      <div className="mb-4 flex items-center justify-end gap-2">
+        <RulesButton />
         <ThemeToggle />
       </div>
       <div className="mb-10 text-center">
-        <div className="mx-auto mb-4 inline-flex items-center gap-2.5 rounded-full border border-amber-400/30 bg-amber-500/10 px-4 py-1.5 text-xs font-bold tracking-widest text-amber-300 uppercase">
+        <div className="ipl-pill-badge mx-auto mb-4 inline-flex items-center gap-2.5 rounded-full border border-amber-400/30 bg-slate-900/95 px-4 py-1.5 text-xs font-bold tracking-widest text-amber-300 uppercase">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/logos/ipl.png"
@@ -95,7 +97,7 @@ export default function HomePage() {
         </h1>
         <p className="mx-auto mt-3 max-w-2xl text-sm text-slate-400 md:text-base">
           Outbid rival AI personalities or challenge friends in real-time private rooms
-          with authentic IPL retentions, RTM cards, accelerated rounds, and squad grading.
+          with official IPL 2027 retentions, accelerated rounds, squad grading, and season simulation.
         </p>
       </div>
 
@@ -114,25 +116,35 @@ export default function HomePage() {
 
           <div className="space-y-3 text-sm">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-400">
+              <label
+                htmlFor="home-manager-name"
+                className="mb-1 block text-xs font-semibold text-slate-400"
+              >
                 Your Manager Name
               </label>
               <input
+                id="home-manager-name"
+                name="ownerName"
                 value={ownerName}
                 onChange={(e) => setOwnerName(e.target.value)}
                 placeholder="Enter your name"
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-white focus:border-amber-400 focus:outline-none"
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-white focus:border-amber-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-400">
+              <label
+                htmlFor="home-preferred-franchise"
+                className="mb-1 block text-xs font-semibold text-slate-400"
+              >
                 Preferred Franchise
               </label>
               <select
+                id="home-preferred-franchise"
+                name="preferredFranchise"
                 value={selectedTeamId}
                 onChange={(e) => setSelectedTeamId(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-white focus:border-amber-400 focus:outline-none"
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 py-2.5 pr-8 pl-3.5 text-white focus:border-amber-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
               >
                 {IPL_FRANCHISES.map((f) => (
                   <option key={f.id} value={f.id}>
@@ -237,15 +249,20 @@ export default function HomePage() {
               open franchise before the gavel drops.
             </p>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-400">
+              <label
+                htmlFor="home-join-code"
+                className="mb-1 block text-xs font-semibold text-slate-400"
+              >
                 Room Code
               </label>
               <input
+                id="home-join-code"
+                name="joinCode"
                 value={joinCode}
                 onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
                 placeholder="e.g. X7K9P2"
                 maxLength={8}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 font-mono text-lg font-bold tracking-widest text-white uppercase focus:border-emerald-400 focus:outline-none"
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 font-mono text-lg font-bold tracking-widest text-white uppercase focus:border-emerald-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
               />
             </div>
           </div>
@@ -253,7 +270,7 @@ export default function HomePage() {
           <button
             type="submit"
             disabled={loading || !joinCode.trim()}
-            className="mt-6 w-full rounded-xl bg-emerald-500 py-3 text-sm font-black text-slate-950 transition hover:bg-emerald-400 disabled:opacity-50"
+            className="mt-6 w-full rounded-xl bg-emerald-500 py-3 text-sm font-black text-slate-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:bg-slate-800 disabled:text-slate-500"
           >
             Join Live Room
           </button>

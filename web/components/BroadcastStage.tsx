@@ -63,6 +63,9 @@ export default function BroadcastStage({
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [statsTab, setStatsTab] = useState<'IPL' | 'LIST_A' | 'FC'>('IPL');
   const [poolOpen, setPoolOpen] = useState(false);
+  const [confirmAction, setConfirmAction] = useState<'END' | 'SIMULATE' | null>(
+    null
+  );
   const lastTickSecondRef = useRef<number | null>(null);
 
   const currentPlayerId = state.currentLot?.player.id;
@@ -175,10 +178,10 @@ export default function BroadcastStage({
           : 'BIDDING OPEN';
 
   return (
-    <div className="relative flex flex-col gap-4">
+    <div className="relative flex min-w-0 max-w-full flex-col gap-4">
       {/* Top Broadcast Ticker */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-800 bg-slate-900/90 px-4 py-2.5 text-xs">
-        <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-800 bg-slate-900/90 px-3 py-2.5 text-xs sm:px-4">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <span className="rounded-md bg-amber-500/20 px-2.5 py-1 font-bold text-amber-300 uppercase">
             {state.currentSet ? AUCTION_SET_LABELS[state.currentSet] : 'Live'}
           </span>
@@ -248,14 +251,14 @@ export default function BroadcastStage({
                 </button>
               )}
               <button
-                onClick={onSimulateAuction}
+                onClick={() => setConfirmAction('SIMULATE')}
                 className="flex items-center gap-1 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1.5 font-semibold text-emerald-300 hover:bg-emerald-500/25"
                 title="Auto-simulate all remaining lots in the auction"
               >
                 <Zap className="h-3.5 w-3.5" /> Simulate
               </button>
               <button
-                onClick={onEndAuction}
+                onClick={() => setConfirmAction('END')}
                 className="flex items-center gap-1 rounded-lg border border-rose-500/40 bg-rose-500/15 px-2.5 py-1.5 font-semibold text-rose-300 hover:bg-rose-500/25"
               >
                 <Square className="h-3.5 w-3.5" /> End
@@ -284,7 +287,7 @@ export default function BroadcastStage({
       />
 
       {/* Main Broadcast Stage Card */}
-      <div className="relative overflow-hidden rounded-3xl border border-slate-700/80 bg-gradient-to-br from-slate-900 via-[#0f1930] to-slate-950 p-5 shadow-2xl md:p-7">
+      <div className="relative w-full min-w-0 overflow-hidden rounded-3xl border border-slate-700/80 bg-gradient-to-br from-slate-900 via-[#0f1930] to-slate-950 p-4 shadow-2xl sm:p-5 md:p-7">
         {/* SOLD / UNSOLD Gavel Overlay */}
         {(state.phase === 'SOLD_REVEAL' || state.phase === 'UNSOLD_REVEAL') && (
           <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-slate-950/80 backdrop-blur-sm">
@@ -311,9 +314,9 @@ export default function BroadcastStage({
           </div>
         )}
 
-        <div className="grid gap-6 md:grid-cols-5">
+        <div className="grid min-w-0 gap-6 md:grid-cols-5">
           {/* Player Spotlight (3 cols) */}
-          <div className="space-y-4 md:col-span-3">
+          <div className="min-w-0 space-y-4 md:col-span-3">
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-md bg-sky-500/20 px-2.5 py-1 text-xs font-bold text-sky-300">
                 {player.playingRole
@@ -358,7 +361,11 @@ export default function BroadcastStage({
               </h1>
               <p className="mt-1 text-sm text-slate-400">
                 {player.battingStyle}
-                {player.bowlingStyle !== 'None' ? ` • ${player.bowlingStyle}` : ''}
+                {player.bowlingStyle &&
+                player.bowlingStyle !== 'None' &&
+                player.bowlingStyle !== 'N/A'
+                  ? ` • ${player.bowlingStyle}`
+                  : ''}
               </p>
             </div>
 
@@ -479,7 +486,7 @@ export default function BroadcastStage({
           </div>
 
           {/* Live Bidding & Timer (2 cols) */}
-          <div className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-950/75 p-4 md:col-span-2">
+          <div className="flex min-w-0 flex-col justify-between rounded-2xl border border-slate-800 bg-slate-950/75 p-4 md:col-span-2">
             <div>
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold tracking-wider text-slate-400 uppercase">
@@ -496,6 +503,9 @@ export default function BroadcastStage({
                 </div>
                 <div className="mt-1 font-mono text-3xl font-black text-amber-400">
                   {formatINR(lot.currentBidLakhs)}
+                </div>
+                <div className="mt-1 text-[11px] font-medium text-slate-400">
+                  Base Price: <span className="font-mono text-slate-200">{formatINR(player.basePriceLakhs)}</span>
                 </div>
                 {highestTeam ? (
                   <div className="mt-2 inline-flex items-center gap-2 rounded-full bg-slate-800 px-3 py-1 text-xs font-bold text-white">
@@ -625,6 +635,49 @@ export default function BroadcastStage({
           </div>
         )}
       </div>
+
+      {/* Confirmation Modal for End / Simulate */}
+      {confirmAction && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md space-y-4 rounded-2xl border border-slate-700 bg-slate-900 p-6 shadow-2xl">
+            <h3 className="text-lg font-bold text-white">
+              {confirmAction === 'END'
+                ? 'End Auction Early?'
+                : 'Simulate Remaining Auction?'}
+            </h3>
+            <p className="text-sm text-slate-300">
+              {confirmAction === 'END'
+                ? 'Ending now will stop live bidding immediately and auto-fill any team below Min Squad with available players at base price. This cannot be undone.'
+                : 'All remaining players in the queue will be automatically simulated across AI teams and your squad will be finalized. This cannot be undone.'}
+            </p>
+            <div className="flex justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => setConfirmAction(null)}
+                className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-xs font-bold text-slate-200 hover:bg-slate-700"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const action = confirmAction;
+                  setConfirmAction(null);
+                  if (action === 'END') onEndAuction();
+                  else onSimulateAuction();
+                }}
+                className={`rounded-xl px-4 py-2 text-xs font-bold text-slate-950 ${
+                  confirmAction === 'END'
+                    ? 'bg-rose-400 hover:bg-rose-300'
+                    : 'bg-emerald-400 hover:bg-emerald-300'
+                }`}
+              >
+                {confirmAction === 'END' ? 'Yes, End Auction' : 'Yes, Simulate All'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

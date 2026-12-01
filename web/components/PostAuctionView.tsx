@@ -113,25 +113,28 @@ export default function PostAuctionView({
             <button
               key={team.franchise.id}
               onClick={() => setSelectedTeamId(team.franchise.id)}
-              className={`flex items-center justify-between rounded-xl border p-3 text-left transition ${
+              className={`flex items-center justify-between gap-2 rounded-xl border p-3 text-left transition ${
                 isSelected
                   ? 'border-amber-400 bg-amber-500/15'
                   : 'border-slate-800 bg-slate-900/70 hover:border-slate-600'
               }`}
             >
-              <div className="flex items-center gap-2.5">
+              <div className="flex min-w-0 items-center gap-2.5">
                 <TeamLogo teamId={team.franchise.id} size={28} />
-                <div>
+                <div className="min-w-0">
                   <div className="text-[11px] text-slate-400">#{idx + 1} Rank</div>
                   <div className="font-bold text-white">
                     {team.franchise.shortName}
                   </div>
                   <div className="text-[11px] text-slate-400">
-                    {team.squad.length} players • {formatINR(team.remainingPurseLakhs)} left
+                    {team.squad.length} players •{' '}
+                    <span className="whitespace-nowrap">
+                      {formatINR(team.remainingPurseLakhs)} left
+                    </span>
                   </div>
                 </div>
               </div>
-              <div className="text-right">
+              <div className="shrink-0 text-right">
                 <div className="text-xl font-black text-amber-400">
                   {g?.grade ?? '-'}
                 </div>
@@ -258,7 +261,7 @@ export default function PostAuctionView({
                         </button>
                       </div>
                     )}
-                    <span className="font-mono text-amber-300">
+                    <span className="shrink-0 whitespace-nowrap font-mono text-amber-300">
                       {formatINR(item.priceLakhs)}
                     </span>
                   </div>

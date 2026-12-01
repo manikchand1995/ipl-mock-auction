@@ -58,6 +58,7 @@ export class AuctionEngine {
   public config: RoomConfig;
   public phase: AuctionPhase = 'LOBBY';
   public previousPhaseBeforePause: AuctionPhase | null = null;
+  private pausedRemainingMs = 0;
   public teams: Record<string, TeamState> = {};
   public currentLot: CurrentLot | null = null;
   public timerEndsAt: number | null = null;
@@ -96,10 +97,10 @@ export class AuctionEngine {
         playerToken: null,
         isConnected: true,
         aiPersonality: AI_PERSONALITIES[idx % AI_PERSONALITIES.length],
-        remainingPurseLakhs: this.config.totalPurseLakhs,
-        rtmCardsRemaining: this.config.enableRetentionAndRTM
-          ? this.config.maxRetentionsAndRTM
-          : 0,
+        remainingPurseLakhs: this.config.enableRetentionAndRTM
+          ? (IPL_2027_PURSE_LAKHS[franchise.id] ?? this.config.totalPurseLakhs)
+          : this.config.totalPurseLakhs,
+        rtmCardsRemaining: 0,
         squad: [],
       };
     });
@@ -116,7 +117,12 @@ export class AuctionEngine {
       teams: this.teams,
       currentLot: this.currentLot,
       timerEndsAt: this.timerEndsAt,
-      timerRemainingMs: this.timerEndsAt ? Math.max(0, this.timerEndsAt - now) : 0,
+      timerRemainingMs:
+        this.phase === 'PAUSED'
+          ? this.pausedRemainingMs
+          : this.timerEndsAt
+            ? Math.max(0, this.timerEndsAt - now)
+            : 0,
       currentSet: this.currentSet,
       remainingQueueCount: this.playerQueue.length,
       unsoldCount: this.unsoldPool.length,
@@ -148,12 +154,21 @@ export class AuctionEngine {
 
   public updateConfig(newConfig: Partial<RoomConfig>): void {
     if (this.phase !== 'LOBBY') return;
-    this.config = { ...this.config, ...newConfig };
+    const merged = { ...this.config, ...newConfig };
+    const minSquad = Math.min(20, Math.max(11, Math.round(merged.minSquadSize || 18)));
+    const maxSquad = Math.min(30, Math.max(minSquad, Math.max(18, Math.round(merged.maxSquadSize || 25))));
+    const bidTimer = Math.min(25, Math.max(5, Math.round(merged.bidTimerSeconds || 12)));
+    this.config = {
+      ...merged,
+      minSquadSize: minSquad,
+      maxSquadSize: maxSquad,
+      bidTimerSeconds: bidTimer,
+    };
     for (const team of Object.values(this.teams)) {
-      team.remainingPurseLakhs = this.config.totalPurseLakhs;
-      team.rtmCardsRemaining = this.config.enableRetentionAndRTM
-        ? this.config.maxRetentionsAndRTM
-        : 0;
+      team.remainingPurseLakhs = this.config.enableRetentionAndRTM
+        ? (IPL_2027_PURSE_LAKHS[team.franchise.id] ?? this.config.totalPurseLakhs)
+        : this.config.totalPurseLakhs;
+      team.rtmCardsRemaining = 0;
     }
     this.emitState();
   }
@@ -749,7 +764,9 @@ export class AuctionEngine {
     if (this.phase === 'PAUSED' && this.previousPhaseBeforePause) {
       this.phase = this.previousPhaseBeforePause;
       this.previousPhaseBeforePause = null;
-      this.timerEndsAt = Date.now() + this.config.bidResetSeconds * 1000;
+      const resumeMs = Math.max(3000, this.pausedRemainingMs || this.config.bidResetSeconds * 1000);
+      this.pausedRemainingMs = 0;
+      this.timerEndsAt = Date.now() + resumeMs;
       this.emitState();
       this.scheduleNextAIBid();
     } else if (
@@ -757,6 +774,9 @@ export class AuctionEngine {
       this.phase === 'RTM_COUNTER' ||
       this.phase === 'RTM_DECISION'
     ) {
+      this.pausedRemainingMs = this.timerEndsAt
+        ? Math.max(0, this.timerEndsAt - Date.now())
+        : this.config.bidTimerSeconds * 1000;
       this.clearTimers();
       this.previousPhaseBeforePause = this.phase;
       this.phase = 'PAUSED';
@@ -950,7 +970,7 @@ export class AuctionEngine {
         simulatedCount++;
       }
       this.addSystemMessage(
-        `Skipped rest of ${AUCTION_SET_LABELS[targetSet] ?? targetSet} (${simulatedCount} players simulated across AI teams).`
+        `Skipped rest of ${AUCTION_SET_LABELS[targetSet] ?? targetSet} (${simulatedCount} player${simulatedCount === 1 ? '' : 's'} simulated across AI teams).`
       );
     }
 

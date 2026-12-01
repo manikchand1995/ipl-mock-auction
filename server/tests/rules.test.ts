@@ -381,6 +381,9 @@ test('resolveRTMDecision updates currentLot.highestBidderTeamId to the RTM team'
     { onStateChange: () => {}, onReaction: () => {} }
   );
   engine.assignHumanToTeam('rcb', 'host-tok', 'Host');
+  engine.teams['rcb'].rtmCardsRemaining = 1;
+  engine.teams['rcb'].remainingPurseLakhs = 12000;
+  engine.teams['mi'].remainingPurseLakhs = 12000;
   engine.phase = 'RTM_DECISION';
   engine.currentLot = {
     player: kohli,
@@ -603,4 +606,61 @@ test('skipping all sets after 3 retentions auto-fills human squad up to minSquad
   } finally {
     engine.destroy();
   }
+});
+
+test('updateConfig clamps min/max squad bounds, enforces min <= max, and sets LOBBY purses', () => {
+  const engine = new AuctionEngine(
+    'CFG001',
+    'host-tok',
+    { ...DEFAULT_ROOM_CONFIG, enableRetentionAndRTM: true },
+    { onStateChange: () => {}, onReaction: () => {} }
+  );
+  try {
+    assert.equal(engine.teams['gt'].remainingPurseLakhs, IPL_2027_PURSE_LAKHS.gt);
+    engine.updateConfig({ minSquadSize: 25, maxSquadSize: 18, bidTimerSeconds: 99 });
+    assert.equal(engine.config.minSquadSize, 20);
+    assert.equal(engine.config.maxSquadSize, 20);
+    assert.equal(engine.config.bidTimerSeconds, 25);
+
+    engine.updateConfig({ enableRetentionAndRTM: false, totalPurseLakhs: 12000 });
+    assert.equal(engine.teams['gt'].remainingPurseLakhs, 12000);
+    assert.equal(engine.teams['gt'].rtmCardsRemaining, 0);
+  } finally {
+    engine.destroy();
+  }
+});
+
+test('togglePause preserves remaining timer milliseconds while PAUSED', () => {
+  const engine = new AuctionEngine(
+    'PAUSE1',
+    'host-tok',
+    { ...DEFAULT_ROOM_CONFIG, enableRetentionAndRTM: false },
+    { onStateChange: () => {}, onReaction: () => {} }
+  );
+  try {
+    engine.assignHumanToTeam('csk', 'host-tok', 'Host');
+    engine.startAuction();
+    assert.equal(engine.phase, 'BIDDING');
+    engine.togglePause();
+    const pausedState = engine.getPublicState();
+    assert.equal(pausedState.phase, 'PAUSED');
+    assert.ok(pausedState.timerRemainingMs > 0, 'Paused timerRemainingMs must be preserved');
+  } finally {
+    engine.destroy();
+  }
+});
+
+test('gradeTeamSquad bestValueBuy selects an auctioned signing over retained players', () => {
+  const pool = playersData as Player[];
+  const retained = { ...pool[0], ratings: { ...pool[0].ratings, overall: 95 } };
+  const auctionBargain = { ...pool[1], ratings: { ...pool[1].ratings, overall: 88 } };
+  const team = makeTeam({
+    squad: [
+      { player: retained, priceLakhs: 30, acquiredVia: 'RETENTION' },
+      { player: auctionBargain, priceLakhs: 100, acquiredVia: 'AUCTION' },
+    ],
+  });
+  const grade = gradeTeamSquad(team);
+  assert.equal(grade.bestValueBuy?.acquiredVia, 'AUCTION');
+  assert.equal(grade.bestValueBuy?.player.id, auctionBargain.id);
 });
