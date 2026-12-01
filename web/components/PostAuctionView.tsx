@@ -154,49 +154,20 @@ export default function PostAuctionView({
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/60 px-3.5 py-2 text-xs">
-              <div className="flex flex-wrap items-center gap-3">
-                <span>
-                  <span className="rounded bg-amber-400 px-1.5 py-0.5 text-[10px] font-black text-slate-950">
-                    C
-                  </span>{' '}
-                  <strong className="text-white">
-                    {captainPlayer?.name ?? 'Unassigned'}
-                  </strong>
-                </span>
-                <span>
-                  <span className="rounded bg-sky-400 px-1.5 py-0.5 text-[10px] font-black text-slate-950">
-                    VC
-                  </span>{' '}
-                  <strong className="text-white">
-                    {viceCaptainPlayer?.name ?? 'Unassigned'}
-                  </strong>
-                </span>
-                <span>
-                  <span className="rounded bg-emerald-400 px-1.5 py-0.5 text-[10px] font-black text-slate-950">
-                    WK
-                  </span>{' '}
-                  <strong className="text-white">
-                    {wkPlayer?.name ?? 'Unassigned'}
-                  </strong>
-                </span>
-              </div>
-              {isMyActiveTeam && (
-                <span className="text-[11px] text-slate-400">
-                  Click C / VC / WK on any player below to change
-                </span>
-              )}
-            </div>
-
             <div className="grid gap-2 sm:grid-cols-2">
               {activeGrade.playingXI.map((item, idx) => {
                 const isC = item.player.id === captainId;
                 const isVC = item.player.id === viceCaptainId;
                 const isWK = item.player.id === wicketkeeperId;
+                const isRetained = item.acquiredVia === 'RETENTION';
                 return (
                 <div
                   key={item.player.id}
-                  className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950/60 px-3.5 py-2.5 text-xs"
+                  className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-xs ${
+                    isRetained
+                      ? 'border-amber-500/30 bg-amber-950/15'
+                      : 'border-slate-800 bg-slate-950/60'
+                  }`}
                 >
                   <div className="flex items-center gap-2.5">
                     <span className="font-mono text-slate-500">
@@ -227,6 +198,11 @@ export default function PostAuctionView({
                         {isWK && (
                           <span className="rounded bg-emerald-400 px-1.5 py-0.5 text-[10px] font-black text-slate-950">
                             WK
+                          </span>
+                        )}
+                        {isRetained && (
+                          <span className="rounded border border-amber-400/30 bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-amber-300 uppercase">
+                            Retained
                           </span>
                         )}
                       </div>
@@ -325,34 +301,46 @@ export default function PostAuctionView({
                     <p className="text-xs text-slate-500">No reserve players.</p>
                   ) : (
                     <div className="grid max-h-60 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
-                      {bench.map((item) => (
+                      {bench.map((item) => {
+                        const isRetained = item.acquiredVia === 'RETENTION';
+                        return (
                         <div
                           key={item.player.id}
-                          className="flex items-center justify-between rounded-xl border border-slate-800/80 bg-slate-950/40 px-3 py-2 text-xs"
+                          className={`flex items-center justify-between rounded-xl border px-3 py-2 text-xs ${
+                            isRetained
+                              ? 'border-amber-500/30 bg-amber-950/15'
+                              : 'border-slate-800/80 bg-slate-950/40'
+                          }`}
                         >
                           <div>
-                            <button
-                              type="button"
-                              onClick={() => setSelectedPlayerId(item.player.id)}
-                              className="text-left font-medium text-slate-200 transition hover:text-amber-300 hover:underline"
-                            >
-                              {item.player.name}{' '}
-                              {item.player.isOverseas && (
-                                <span className="text-sky-400">✈️</span>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => setSelectedPlayerId(item.player.id)}
+                                className="text-left font-medium text-slate-200 transition hover:text-amber-300 hover:underline"
+                              >
+                                {item.player.name}{' '}
+                                {item.player.isOverseas && (
+                                  <span className="text-sky-400">✈️</span>
+                                )}
+                              </button>
+                              {isRetained && (
+                                <span className="rounded border border-amber-400/30 bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-amber-300 uppercase">
+                                  Retained
+                                </span>
                               )}
-                            </button>
+                            </div>
                             <div className="text-[11px] text-slate-500">
                               {item.player.role} • OVR {item.player.ratings.overall}
-                              {item.acquiredVia !== 'AUCTION'
-                                ? ` • ${item.acquiredVia}`
-                                : ''}
+                              {item.acquiredVia === 'RTM' ? ' • RTM' : ''}
                             </div>
                           </div>
                           <span className="font-mono text-emerald-400">
                             {formatINR(item.priceLakhs)}
                           </span>
                         </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   )}
                 </div>
