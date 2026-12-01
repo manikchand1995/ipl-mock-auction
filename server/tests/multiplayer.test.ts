@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { io as ioc, Socket } from '../../web/node_modules/socket.io-client';
+import { io as ioc, Socket } from 'socket.io-client';
 import { IPL_2027_RETAINED_NAMES } from '../../shared/constants';
 import { JoinSessionResponse, PublicRoomState } from '../../shared/types';
 import { httpServer, io, roomManager } from '../index';
