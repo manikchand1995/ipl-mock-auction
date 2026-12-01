@@ -781,41 +781,6 @@
     "playingRole": "FINISHER"
   },
   {
-    "id": "p023",
-    "name": "Faf du Plessis",
-    "country": "South Africa",
-    "isOverseas": true,
-    "isUncapped": false,
-    "role": "BAT",
-    "battingStyle": "Right-hand bat",
-    "bowlingStyle": "Right-arm legbreak",
-    "basePriceLakhs": 200,
-    "set": "BA1",
-    "previousTeamId": "rcb",
-    "stats": {
-      "matches": 145,
-      "runs": 4571,
-      "strikeRate": 136.36,
-      "listA": {
-        "matches": 262,
-        "runs": 9483,
-        "average": 46.9
-      },
-      "fc": {
-        "matches": 150,
-        "runs": 8798,
-        "average": 39.3
-      }
-    },
-    "ratings": {
-      "overall": 86,
-      "batting": 87,
-      "bowling": 15,
-      "fielding": 90
-    },
-    "playingRole": "OPENER"
-  },
-  {
     "id": "p024",
     "name": "Jake Fraser-McGurk",
     "country": "Australia",
@@ -1027,46 +992,6 @@
       "batting": 88,
       "bowling": 83,
       "fielding": 90
-    },
-    "playingRole": "FINISHER"
-  },
-  {
-    "id": "p030",
-    "name": "Andre Russell",
-    "country": "West Indies",
-    "isOverseas": true,
-    "isUncapped": false,
-    "role": "AR",
-    "battingStyle": "Right-hand bat",
-    "bowlingStyle": "Right-arm fast",
-    "basePriceLakhs": 200,
-    "set": "M1",
-    "previousTeamId": "kkr",
-    "stats": {
-      "matches": 127,
-      "runs": 2484,
-      "wickets": 115,
-      "strikeRate": 174.92,
-      "listA": {
-        "matches": 154,
-        "runs": 3025,
-        "average": 26.5,
-        "wickets": 145,
-        "economy": 5.85
-      },
-      "fc": {
-        "matches": 30,
-        "runs": 1441,
-        "average": 30,
-        "wickets": 64,
-        "economy": 3.6
-      }
-    },
-    "ratings": {
-      "overall": 92,
-      "batting": 92,
-      "bowling": 83,
-      "fielding": 85
     },
     "playingRole": "FINISHER"
   },
@@ -1431,86 +1356,6 @@
     "playingRole": "PACE_AR"
   },
   {
-    "id": "p040",
-    "name": "Glenn Maxwell",
-    "country": "Australia",
-    "isOverseas": true,
-    "isUncapped": false,
-    "role": "AR",
-    "battingStyle": "Right-hand bat",
-    "bowlingStyle": "Right-arm offbreak",
-    "basePriceLakhs": 200,
-    "set": "AL1",
-    "previousTeamId": "rcb",
-    "stats": {
-      "matches": 134,
-      "runs": 2771,
-      "wickets": 37,
-      "strikeRate": 156.73,
-      "listA": {
-        "matches": 225,
-        "runs": 5944,
-        "average": 33.4,
-        "wickets": 122,
-        "economy": 5.41
-      },
-      "fc": {
-        "matches": 69,
-        "runs": 4147,
-        "average": 39.5,
-        "wickets": 78,
-        "economy": 3.33
-      }
-    },
-    "ratings": {
-      "overall": 86,
-      "batting": 86,
-      "bowling": 74,
-      "fielding": 90
-    },
-    "playingRole": "FINISHER"
-  },
-  {
-    "id": "p041",
-    "name": "Ravichandran Ashwin",
-    "country": "India",
-    "isOverseas": false,
-    "isUncapped": false,
-    "role": "AR",
-    "battingStyle": "Right-hand bat",
-    "bowlingStyle": "Right-arm offbreak",
-    "basePriceLakhs": 200,
-    "set": "AL1",
-    "previousTeamId": "rr",
-    "stats": {
-      "matches": 212,
-      "wickets": 180,
-      "economy": 7.12,
-      "runs": 800,
-      "listA": {
-        "matches": 176,
-        "runs": 1346,
-        "average": 17.7,
-        "wickets": 236,
-        "economy": 4.64
-      },
-      "fc": {
-        "matches": 162,
-        "runs": 5415,
-        "average": 27.6,
-        "wickets": 779,
-        "economy": 2.79
-      }
-    },
-    "ratings": {
-      "overall": 86,
-      "batting": 62,
-      "bowling": 88,
-      "fielding": 80
-    },
-    "playingRole": "SPIN_AR"
-  },
-  {
     "id": "p042",
     "name": "Nitish Kumar Reddy",
     "country": "India",
@@ -1772,41 +1617,6 @@
       "batting": 94,
       "bowling": 10,
       "fielding": 85
-    },
-    "playingRole": "FINISHER"
-  },
-  {
-    "id": "p049",
-    "name": "MS Dhoni",
-    "country": "India",
-    "isOverseas": false,
-    "isUncapped": false,
-    "role": "WK",
-    "battingStyle": "Right-hand bat",
-    "bowlingStyle": "Right-arm medium",
-    "basePriceLakhs": 200,
-    "set": "M2",
-    "previousTeamId": "csk",
-    "stats": {
-      "matches": 264,
-      "runs": 5243,
-      "strikeRate": 137.53,
-      "listA": {
-        "matches": 423,
-        "runs": 13353,
-        "average": 50.4
-      },
-      "fc": {
-        "matches": 131,
-        "runs": 7038,
-        "average": 36.8
-      }
-    },
-    "ratings": {
-      "overall": 88,
-      "batting": 85,
-      "bowling": 10,
-      "fielding": 94
     },
     "playingRole": "FINISHER"
   },
@@ -2544,45 +2354,6 @@
       "fielding": 84
     },
     "playingRole": "PACE_BOWL"
-  },
-  {
-    "id": "p071",
-    "name": "Marco Jansen",
-    "country": "South Africa",
-    "isOverseas": true,
-    "isUncapped": false,
-    "role": "AR",
-    "battingStyle": "Right-hand bat",
-    "bowlingStyle": "Left-arm fast",
-    "basePriceLakhs": 150,
-    "set": "AL1",
-    "previousTeamId": "pbks",
-    "stats": {
-      "matches": 21,
-      "wickets": 20,
-      "economy": 9.54,
-      "listA": {
-        "matches": 48,
-        "runs": 764,
-        "average": 27.3,
-        "wickets": 69,
-        "economy": 6.12
-      },
-      "fc": {
-        "matches": 46,
-        "runs": 1625,
-        "average": 25,
-        "wickets": 183,
-        "economy": 3.17
-      }
-    },
-    "ratings": {
-      "overall": 84,
-      "batting": 65,
-      "bowling": 85,
-      "fielding": 82
-    },
-    "playingRole": "PACE_AR"
   },
   {
     "id": "p072",
@@ -3721,41 +3492,6 @@
     "playingRole": "OPENER"
   },
   {
-    "id": "p104",
-    "name": "Ajinkya Rahane",
-    "country": "India",
-    "isOverseas": false,
-    "isUncapped": false,
-    "role": "BAT",
-    "battingStyle": "Right-hand bat",
-    "bowlingStyle": "Right-arm medium",
-    "basePriceLakhs": 150,
-    "set": "BA2",
-    "previousTeamId": "csk",
-    "stats": {
-      "matches": 212,
-      "runs": 5367,
-      "strikeRate": 125.8,
-      "listA": {
-        "matches": 192,
-        "runs": 7000,
-        "average": 40.2
-      },
-      "fc": {
-        "matches": 205,
-        "runs": 14209,
-        "average": 45
-      }
-    },
-    "ratings": {
-      "overall": 81,
-      "batting": 83,
-      "bowling": 12,
-      "fielding": 86
-    },
-    "playingRole": "TOP_ORDER"
-  },
-  {
     "id": "p105",
     "name": "Manish Pandey",
     "country": "India",
@@ -4536,47 +4272,6 @@
       "fielding": 86
     },
     "playingRole": "OPENER"
-  },
-  {
-    "id": "p127",
-    "name": "Moeen Ali",
-    "country": "England",
-    "isOverseas": true,
-    "isUncapped": false,
-    "role": "AR",
-    "battingStyle": "Left-hand bat",
-    "bowlingStyle": "Right-arm offbreak",
-    "basePriceLakhs": 200,
-    "set": "AL1",
-    "previousTeamId": "csk",
-    "stats": {
-      "matches": 73,
-      "runs": 1167,
-      "strikeRate": 139.8,
-      "wickets": 41,
-      "economy": 7.23,
-      "listA": {
-        "matches": 255,
-        "runs": 5650,
-        "average": 27.4,
-        "wickets": 186,
-        "economy": 5.1
-      },
-      "fc": {
-        "matches": 202,
-        "runs": 11514,
-        "average": 36.1,
-        "wickets": 391,
-        "economy": 3.2
-      }
-    },
-    "ratings": {
-      "overall": 83,
-      "batting": 81,
-      "bowling": 78,
-      "fielding": 82
-    },
-    "playingRole": "SPIN_AR"
   },
   {
     "id": "p128",
@@ -5711,76 +5406,6 @@
     "playingRole": "TOP_ORDER"
   },
   {
-    "id": "p157",
-    "name": "Dinesh Karthik",
-    "country": "India",
-    "isOverseas": false,
-    "isUncapped": false,
-    "role": "WK",
-    "battingStyle": "Right-hand bat",
-    "bowlingStyle": "N/A",
-    "basePriceLakhs": 150,
-    "set": "WK1",
-    "previousTeamId": "rcb",
-    "stats": {
-      "matches": 257,
-      "runs": 4842,
-      "strikeRate": 135.4,
-      "listA": {
-        "matches": 260,
-        "runs": 7603,
-        "average": 40
-      },
-      "fc": {
-        "matches": 167,
-        "runs": 9620,
-        "average": 40.9
-      }
-    },
-    "ratings": {
-      "overall": 82,
-      "batting": 84,
-      "bowling": 10,
-      "fielding": 84
-    },
-    "playingRole": "FINISHER"
-  },
-  {
-    "id": "p158",
-    "name": "Wriddhiman Saha",
-    "country": "India",
-    "isOverseas": false,
-    "isUncapped": false,
-    "role": "WK",
-    "battingStyle": "Right-hand bat",
-    "bowlingStyle": "N/A",
-    "basePriceLakhs": 75,
-    "set": "WK2",
-    "previousTeamId": "gt",
-    "stats": {
-      "matches": 170,
-      "runs": 2934,
-      "strikeRate": 127.6,
-      "listA": {
-        "matches": 116,
-        "runs": 3072,
-        "average": 40.4
-      },
-      "fc": {
-        "matches": 142,
-        "runs": 7169,
-        "average": 41.4
-      }
-    },
-    "ratings": {
-      "overall": 78,
-      "batting": 77,
-      "bowling": 10,
-      "fielding": 88
-    },
-    "playingRole": "OPENER"
-  },
-  {
     "id": "p159",
     "name": "KS Bharat",
     "country": "India",
@@ -6264,41 +5889,6 @@
       "batting": 25,
       "bowling": 86,
       "fielding": 82
-    },
-    "playingRole": "PACE_BOWL"
-  },
-  {
-    "id": "p173",
-    "name": "Mustafizur Rahman",
-    "country": "Bangladesh",
-    "isOverseas": true,
-    "isUncapped": false,
-    "role": "BOWL",
-    "battingStyle": "Left-hand bat",
-    "bowlingStyle": "Left-arm fast-medium",
-    "basePriceLakhs": 200,
-    "set": "FA1",
-    "previousTeamId": "csk",
-    "stats": {
-      "matches": 60,
-      "wickets": 65,
-      "economy": 8.13,
-      "listA": {
-        "matches": 136,
-        "wickets": 218,
-        "economy": 5.03
-      },
-      "fc": {
-        "matches": 36,
-        "wickets": 92,
-        "economy": 2.86
-      }
-    },
-    "ratings": {
-      "overall": 85,
-      "batting": 15,
-      "bowling": 87,
-      "fielding": 78
     },
     "playingRole": "PACE_BOWL"
   },
@@ -7622,76 +7212,6 @@
       "batting": 30,
       "bowling": 82,
       "fielding": 78
-    },
-    "playingRole": "SPIN_BOWL"
-  },
-  {
-    "id": "p212",
-    "name": "Piyush Chawla",
-    "country": "India",
-    "isOverseas": false,
-    "isUncapped": false,
-    "role": "BOWL",
-    "battingStyle": "Left-hand bat",
-    "bowlingStyle": "Right-arm legbreak",
-    "basePriceLakhs": 50,
-    "set": "SP2",
-    "previousTeamId": "mi",
-    "stats": {
-      "matches": 192,
-      "wickets": 192,
-      "economy": 7.96,
-      "listA": {
-        "matches": 164,
-        "wickets": 254,
-        "economy": 4.93
-      },
-      "fc": {
-        "matches": 137,
-        "wickets": 446,
-        "economy": 3.29
-      }
-    },
-    "ratings": {
-      "overall": 80,
-      "batting": 25,
-      "bowling": 82,
-      "fielding": 76
-    },
-    "playingRole": "SPIN_BOWL"
-  },
-  {
-    "id": "p213",
-    "name": "Amit Mishra",
-    "country": "India",
-    "isOverseas": false,
-    "isUncapped": false,
-    "role": "BOWL",
-    "battingStyle": "Right-hand bat",
-    "bowlingStyle": "Right-arm legbreak",
-    "basePriceLakhs": 50,
-    "set": "SP2",
-    "previousTeamId": "lsg",
-    "stats": {
-      "matches": 162,
-      "wickets": 174,
-      "economy": 7.38,
-      "listA": {
-        "matches": 114,
-        "wickets": 162,
-        "economy": 4.5
-      },
-      "fc": {
-        "matches": 152,
-        "wickets": 535,
-        "economy": 3.15
-      }
-    },
-    "ratings": {
-      "overall": 78,
-      "batting": 22,
-      "bowling": 81,
-      "fielding": 74
     },
     "playingRole": "SPIN_BOWL"
   },

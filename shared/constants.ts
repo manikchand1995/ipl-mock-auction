@@ -364,7 +364,6 @@ export const IPL_2027_RETAINED_NAMES: Record<string, string[]> = {
     'Prabhsimran Singh',
     'Shashank Singh',
     'Marcus Stoinis',
-    'Marco Jansen',
     'Cooper Connolly',
     'Azmatullah Omarzai',
     'Ben Dwarshuis',
