@@ -540,14 +540,23 @@ function simulateMatch(
 
     const scoreIn = (p: AcquiredPlayer) => {
       const form = formMap[p.player.id] ?? 0;
+      const isBattingHeavyAR =
+        p.player.role === 'AR' &&
+        p.player.ratings.batting - p.player.ratings.bowling >= 20;
       const roleMatch =
         preferRole === 'BOWL'
-          ? p.player.role === 'BOWL' || p.player.role === 'AR'
-            ? 14
-            : -8
-          : p.player.role === 'BAT' || p.player.role === 'WK' || p.player.role === 'AR'
-            ? 14
-            : -8;
+          ? p.player.role === 'BOWL'
+            ? 22
+            : p.player.role === 'AR'
+              ? 10
+              : -8
+          : p.player.role === 'BAT'
+            ? 22
+            : p.player.role === 'WK' || isBattingHeavyAR
+              ? 12
+              : p.player.role === 'AR'
+                ? 4
+                : -8;
       const skill =
         preferRole === 'BOWL'
           ? p.player.ratings.bowling
@@ -557,10 +566,23 @@ function simulateMatch(
 
     const sortedBench = [...bench].sort((a, b) => scoreIn(b) - scoreIn(a));
     for (const inPlayer of sortedBench) {
+      // C and VC cannot be Impact Players
+      if (
+        inPlayer.player.id === team.captainId ||
+        inPlayer.player.id === team.viceCaptainId
+      ) {
+        continue;
+      }
       // Official IPL rule: if starting XI already has 4 overseas players,
       // an overseas Impact Player CANNOT be used (only Indian Impact Players allowed).
       if (inPlayer.player.isOverseas && overseasInXI >= 4) continue;
-      const replaceable = xi;
+      const nonProtected = xi.filter(
+        (p) =>
+          p.player.id !== team.captainId &&
+          p.player.id !== team.viceCaptainId &&
+          p.player.id !== team.wicketkeeperId
+      );
+      const replaceable = nonProtected.length > 0 ? nonProtected : xi;
       if (replaceable.length === 0) continue;
 
       // Replace a pure batter (when subbing in a bowler) or a bowler who actually bowled (when subbing in a batter)
