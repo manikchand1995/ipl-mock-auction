@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { ArrowUpRight, Linkedin, Sparkles } from 'lucide-react';
+import ThemeToggle from '@/components/ThemeToggle';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -29,8 +30,10 @@ export default function RootLayout({
               <span>IPL Live Auction Simulator</span>
             </div>
 
-            <a
-              href="https://www.linkedin.com/in/manikchandparthiban/"
+            <div className="flex items-center gap-3">
+              <ThemeToggle />
+              <a
+                href="https://www.linkedin.com/in/manikchandparthiban/"
               target="_blank"
               rel="noopener noreferrer"
               className="group inline-flex items-center gap-2 rounded-full border border-slate-800 bg-slate-900/80 px-3.5 py-1.5 transition-all duration-200 hover:border-sky-400/50 hover:bg-slate-900 hover:shadow-[0_0_20px_-6px_rgba(56,189,248,0.4)]"
@@ -43,7 +46,8 @@ export default function RootLayout({
                 <Linkedin className="h-2.5 w-2.5" />
               </span>
               <ArrowUpRight className="h-3 w-3 text-slate-500 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-sky-300" />
-            </a>
+              </a>
+            </div>
           </div>
         </footer>
       </body>

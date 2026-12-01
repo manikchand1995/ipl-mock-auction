@@ -7,6 +7,7 @@ import { IPL_FRANCHISES } from '@shared/constants';
 import { JoinSessionResponse } from '@shared/types';
 import { getSocket, saveSession } from '@/lib/socket';
 import TeamLogo from '@/components/TeamLogo';
+import ThemeToggle from '@/components/ThemeToggle';
 
 export default function HomePage() {
   const router = useRouter();
@@ -76,6 +77,9 @@ export default function HomePage() {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-5xl flex-col justify-center px-4 py-12">
+      <div className="mb-4 flex justify-end">
+        <ThemeToggle />
+      </div>
       <div className="mb-10 text-center">
         <div className="mx-auto mb-4 inline-flex items-center gap-2.5 rounded-full border border-amber-400/30 bg-amber-500/10 px-4 py-1.5 text-xs font-bold tracking-widest text-amber-300 uppercase">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -146,7 +150,7 @@ export default function HomePage() {
                   <div className="flex items-center justify-between">
                     <span className="flex items-center gap-2 font-bold text-amber-300">
                       <TeamLogo teamId={selected.id} size={24} />
-                      <span>🏟️ {selected.homeGround.stadium}</span>
+                      <span>{selected.homeGround.stadium}</span>
                     </span>
                     <span className="rounded-md bg-slate-800 px-2 py-0.5 text-[11px] font-semibold text-sky-300">
                       Par {selected.homeGround.parScore}

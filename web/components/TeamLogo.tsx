@@ -40,7 +40,7 @@ export default function TeamLogo({
 
   return (
     <span
-      className={`inline-flex shrink-0 items-center justify-center ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center rounded-full bg-white/95 p-[2px] shadow-sm ring-1 ring-slate-300/60 ${className}`}
       style={{ width: size, height: size }}
       title={franchise?.name ?? short}
     >
