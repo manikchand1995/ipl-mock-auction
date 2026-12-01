@@ -232,7 +232,7 @@ export const IPL_2027_PURSE_LAKHS: Record<string, number> = {
   mi: 3260,  // ₹32.60 Cr
   csk: 2805, // ₹28.05 Cr
   rr: 2705,  // ₹27.05 Cr
-  pbks: 1860,// ₹18.60 Cr
+  pbks: 2560,// ₹25.60 Cr (after Marco Jansen ₹7 Cr retirement)
   rcb: 1415, // ₹14.15 Cr
   gt: 875,   // ₹8.75 Cr
 };
@@ -438,3 +438,168 @@ export const IPL_2027_RETAINED_NAMES: Record<string, string[]> = {
     'Yash Punja',
   ],
 };
+
+// Known official IPL 2027 retention/trade contract prices (in Lakhs, keyed by lowercase name)
+export const IPL_2027_PLAYER_PRICES_LAKHS: Record<string, number> = {
+  // CSK
+  'ruturaj gaikwad': 1800,
+  'sanju samson': 1800,
+  'shivam dube': 1200,
+  'noor ahmad': 1000,
+  'liam livingstone': 600,
+  'dewald brevis': 220,
+  // MI
+  'jasprit bumrah': 1800,
+  'arshdeep singh': 1800,
+  'suryakumar yadav': 1635,
+  'rohit sharma': 1630,
+  'tilak varma': 800,
+  'will jacks': 525,
+  // RCB
+  'virat kohli': 2100,
+  'josh hazlewood': 1250,
+  'phil salt': 1150,
+  'jitesh sharma': 1100,
+  'rajat patidar': 1100,
+  'bhuvneshwar kumar': 1075,
+  'venkatesh iyer': 700,
+  'rasikh dar': 600,
+  'krunal pandya': 575,
+  'yash dayal': 500,
+  'tim david': 300,
+  'suyash sharma': 260,
+  'devdutt padikkal': 200,
+  'jacob duffy': 200,
+  'nuwan thushara': 160,
+  'romario shepherd': 150,
+  'jordan cox': 75,
+  'abhinandan singh': 30,
+  'kanishk chouhan': 30,
+  'vicky ostwal': 30,
+  // KKR
+  'cameron green': 2520,
+  'rinku singh': 1300,
+  'sunil narine': 1200,
+  'varun chakaravarthy': 1200,
+  'harshit rana': 400,
+  'ramandeep singh': 400,
+  'angkrish raghuvanshi': 300,
+  'finn allen': 200,
+  'vaibhav arora': 180,
+  'rovman powell': 150,
+  'tim seifert': 150,
+  'manish pandey': 75,
+  'anukul roy': 40,
+  'saurabh dubey': 30,
+  'kartik tyagi': 30,
+  'prashant solanki': 30,
+  'sarthak ranjan': 30,
+  // SRH
+  'heinrich klaasen': 2300,
+  'pat cummins': 1800,
+  'abhishek sharma': 1400,
+  'ishan kishan': 1125,
+  'nitish kumar reddy': 600,
+  'salil arora': 150,
+  'eshan malinga': 120,
+  'brydon carse': 100,
+  'aniket verma': 30,
+  'harsh dubey': 30,
+  'smaran ravichandran': 30,
+  'shivang kumar': 30,
+  'sakib hussain': 30,
+  'praful hinge': 30,
+  // DC
+  'axar patel': 1650,
+  'rishabh pant': 1500,
+  'kl rahul': 1400,
+  'tristan stubbs': 1000,
+  'auqib dar': 840,
+  'mukesh kumar': 800,
+  'ashutosh sharma': 380,
+  'david miller': 200,
+  'lungi ngidi': 200,
+  'kyle jamieson': 200,
+  'sameer rizvi': 95,
+  'prithvi shaw': 75,
+  'vipraj nigam': 50,
+  'zeeshan ansari': 40,
+  'madhav tiwari': 40,
+  'tripurana vijay': 30,
+  // PBKS
+  'shreyas iyer': 2675,
+  'hardik pandya': 1800,
+  'yuzvendra chahal': 1800,
+  'marcus stoinis': 1100,
+  'shashank singh': 550,
+  'ben dwarshuis': 440,
+  'prabhsimran singh': 400,
+  'priyansh arya': 380,
+  'cooper connolly': 300,
+  'azmatullah omarzai': 240,
+  'vyshak vijaykumar': 180,
+  'yash thakur': 160,
+  'harpreet brar': 150,
+  'vishnu vinod': 95,
+  'xavier bartlett': 80,
+  'harnoor pannu': 30,
+  'musheer khan': 30,
+  'suryansh shedge': 30,
+  // GT
+  'shubman gill': 1650,
+  'jos buttler': 1575,
+  'mohammed siraj': 1225,
+  'kagiso rabada': 1075,
+  'sai sudharsan': 850,
+  'harshal patel': 400,
+  'rahul tewatia': 400,
+  // LSG
+  'nicholas pooran': 2100,
+  'mayank yadav': 1100,
+  'mitchell marsh': 340,
+  'aiden markram': 200,
+  // RR
+  'yashasvi jaiswal': 1800,
+  'riyan parag': 1400,
+  'dhruv jurel': 1400,
+  'ravindra jadeja': 1400,
+  'jofra archer': 1250,
+  'mohammed shami': 800,
+  'ravi bishnoi': 720,
+  'sandeep sharma': 400,
+  'nandre burger': 350,
+  'vaibhav suryavanshi': 110,
+  'donovan ferreira': 100,
+  'sushant mishra': 90,
+  'shubham dubey': 80,
+  'm siddharth': 75,
+  'lhuan-dre pretorius': 30,
+};
+
+/**
+ * Returns a retained player's IPL 2027 contract price in Lakhs.
+ * Uses the exact published contract value when available, and distributes any
+ * remaining franchise spend across squad members without a published figure.
+ */
+export function getIPL2027RetainedPriceLakhs(
+  teamId: string,
+  playerName: string,
+  totalPurseLakhs = 12000
+): number {
+  const known = IPL_2027_PLAYER_PRICES_LAKHS[playerName.toLowerCase()];
+  if (typeof known === 'number') return known;
+
+  const roster = IPL_2027_RETAINED_NAMES[teamId] ?? [];
+  const officialPurse = IPL_2027_PURSE_LAKHS[teamId] ?? totalPurseLakhs;
+  const totalSpent = Math.max(0, totalPurseLakhs - officialPurse);
+
+  let knownSum = 0;
+  let unknownCount = 0;
+  for (const n of roster) {
+    const p = IPL_2027_PLAYER_PRICES_LAKHS[n.toLowerCase()];
+    if (typeof p === 'number') knownSum += p;
+    else unknownCount++;
+  }
+  if (unknownCount <= 0) return 30;
+  return Math.max(30, Math.round(Math.max(0, totalSpent - knownSum) / unknownCount));
+}

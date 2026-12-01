@@ -2,7 +2,11 @@
 
 import { CheckCircle2, Lock, Shield } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { IPL_2027_PURSE_LAKHS, IPL_2027_RETAINED_NAMES } from '@shared/constants';
+import {
+  getIPL2027RetainedPriceLakhs,
+  IPL_2027_PURSE_LAKHS,
+  IPL_2027_RETAINED_NAMES,
+} from '@shared/constants';
 import playersData from '@shared/data/players.json';
 import { formatINR } from '@shared/rules';
 import { Player, PublicRoomState } from '@shared/types';
@@ -59,18 +63,18 @@ export default function RetentionPhase({
   const teamId = myTeam?.franchise.id ?? '';
   const officialPurse =
     IPL_2027_PURSE_LAKHS[teamId] ?? state.config.totalPurseLakhs;
-  const officialCount = Math.max(
-    1,
-    (IPL_2027_RETAINED_NAMES[teamId] ?? []).length
-  );
-  const perPlayerPrice = Math.max(
-    30,
-    Math.round((state.config.totalPurseLakhs - officialPurse) / officialCount)
-  );
-  const releasedCount = Math.max(0, officialCount - selectedIds.length);
+  const officialRoster = IPL_2027_RETAINED_NAMES[teamId] ?? [];
+  const keptNames = new Set(selectedPlayers.map((p) => p.name.toLowerCase()));
+  const releasedRefund = officialRoster.reduce((sum, name) => {
+    if (keptNames.has(name.toLowerCase())) return sum;
+    return (
+      sum +
+      getIPL2027RetainedPriceLakhs(teamId, name, state.config.totalPurseLakhs)
+    );
+  }, 0);
   const purseEnteringAuction = Math.min(
     state.config.totalPurseLakhs,
-    officialPurse + releasedCount * perPlayerPrice
+    officialPurse + releasedRefund
   );
   const totalCost = Math.max(0, state.config.totalPurseLakhs - purseEnteringAuction);
 
@@ -214,7 +218,14 @@ export default function RetentionPhase({
                   </div>
                   <div className="mt-1 text-xs text-slate-400">
                     {p.role} • OVR {p.ratings.overall} •{' '}
-                    {p.isUncapped ? 'Uncapped' : 'Capped'} • ~{formatINR(perPlayerPrice)}
+                    {p.isUncapped ? 'Uncapped' : 'Capped'} •{' '}
+                    {formatINR(
+                      getIPL2027RetainedPriceLakhs(
+                        teamId,
+                        p.name,
+                        state.config.totalPurseLakhs
+                      )
+                    )}
                   </div>
                 </div>
                 {active && <CheckCircle2 className="h-5 w-5 text-emerald-400" />}

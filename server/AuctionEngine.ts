@@ -4,6 +4,7 @@ import {
   AI_PERSONALITIES,
   AUCTION_SET_LABELS,
   AUCTION_SET_ORDER,
+  getIPL2027RetainedPriceLakhs,
   IPL_2027_PURSE_LAKHS,
   IPL_2027_RETAINED_NAMES,
   IPL_FRANCHISES,
@@ -329,22 +330,36 @@ export class AuctionEngine {
   private applyRetentionsToTeam(team: TeamState, players: Player[]): void {
     const teamId = team.franchise.id;
     const officialPurse = IPL_2027_PURSE_LAKHS[teamId] ?? this.config.totalPurseLakhs;
-    const officialCount = Math.max(1, (IPL_2027_RETAINED_NAMES[teamId] ?? []).length);
-    const totalSpent = Math.max(0, this.config.totalPurseLakhs - officialPurse);
-    const perPlayerPrice = Math.max(30, Math.round(totalSpent / officialCount));
+    const officialRoster = IPL_2027_RETAINED_NAMES[teamId] ?? [];
 
     for (const p of players) {
+      const priceLakhs = getIPL2027RetainedPriceLakhs(
+        teamId,
+        p.name,
+        this.config.totalPurseLakhs
+      );
       team.squad.push({
         player: p,
-        priceLakhs: perPlayerPrice,
+        priceLakhs,
         acquiredVia: 'RETENTION',
       });
     }
 
-    const releasedCount = Math.max(0, officialCount - players.length);
+    const keptNames = new Set(players.map((p) => p.name.toLowerCase()));
+    let releasedRefund = 0;
+    for (const name of officialRoster) {
+      if (!keptNames.has(name.toLowerCase())) {
+        releasedRefund += getIPL2027RetainedPriceLakhs(
+          teamId,
+          name,
+          this.config.totalPurseLakhs
+        );
+      }
+    }
+
     team.remainingPurseLakhs = Math.min(
       this.config.totalPurseLakhs,
-      officialPurse + releasedCount * perPlayerPrice
+      officialPurse + releasedRefund
     );
     // Mini-auction: no RTM cards
     team.rtmCardsRemaining = 0;
