@@ -221,7 +221,7 @@
     "bowlingStyle": "Right-arm legbreak",
     "basePriceLakhs": 200,
     "set": "M1",
-    "previousTeamId": "gt",
+    "previousTeamId": null,
     "stats": {
       "matches": 152,
       "wickets": 186,
@@ -371,7 +371,7 @@
     "bowlingStyle": "Left-arm fast",
     "basePriceLakhs": 200,
     "set": "M2",
-    "previousTeamId": "dc",
+    "previousTeamId": null,
     "stats": {
       "matches": 41,
       "wickets": 51,
@@ -616,7 +616,7 @@
     "bowlingStyle": "Right-arm offbreak",
     "basePriceLakhs": 200,
     "set": "M1",
-    "previousTeamId": "srh",
+    "previousTeamId": null,
     "stats": {
       "matches": 25,
       "runs": 772,
@@ -791,7 +791,7 @@
     "bowlingStyle": "Right-arm legbreak",
     "basePriceLakhs": 200,
     "set": "BA1",
-    "previousTeamId": "dc",
+    "previousTeamId": null,
     "stats": {
       "matches": 9,
       "runs": 330,
@@ -826,7 +826,7 @@
     "bowlingStyle": "Right-arm medium",
     "basePriceLakhs": 200,
     "set": "BA1",
-    "previousTeamId": "csk",
+    "previousTeamId": null,
     "stats": {
       "matches": 23,
       "runs": 924,
@@ -861,7 +861,7 @@
     "bowlingStyle": "N/A",
     "basePriceLakhs": 150,
     "set": "BA1",
-    "previousTeamId": "rr",
+    "previousTeamId": null,
     "stats": {
       "matches": 72,
       "runs": 1243,
@@ -1806,7 +1806,7 @@
     "bowlingStyle": "N/A",
     "basePriceLakhs": 150,
     "set": "WK2",
-    "previousTeamId": "kkr",
+    "previousTeamId": null,
     "stats": {
       "matches": 14,
       "runs": 289,
@@ -1911,7 +1911,7 @@
     "bowlingStyle": "Left-arm fast-medium",
     "basePriceLakhs": 200,
     "set": "M2",
-    "previousTeamId": "mi",
+    "previousTeamId": null,
     "stats": {
       "matches": 104,
       "wickets": 121,
@@ -1981,7 +1981,7 @@
     "bowlingStyle": "Right-arm fast",
     "basePriceLakhs": 150,
     "set": "M2",
-    "previousTeamId": "kkr",
+    "previousTeamId": null,
     "stats": {
       "matches": 20,
       "wickets": 34,
@@ -2121,7 +2121,7 @@
     "bowlingStyle": "Right-arm medium-fast",
     "basePriceLakhs": 200,
     "set": "FA1",
-    "previousTeamId": "mi",
+    "previousTeamId": null,
     "stats": {
       "matches": 81,
       "wickets": 77,
@@ -2156,7 +2156,7 @@
     "bowlingStyle": "Right-arm fast-medium",
     "basePriceLakhs": 150,
     "set": "FA1",
-    "previousTeamId": "rr",
+    "previousTeamId": null,
     "stats": {
       "matches": 63,
       "wickets": 74,
@@ -2191,7 +2191,7 @@
     "bowlingStyle": "Right-arm fast",
     "basePriceLakhs": 150,
     "set": "FA1",
-    "previousTeamId": "rr",
+    "previousTeamId": null,
     "stats": {
       "matches": 51,
       "wickets": 49,
@@ -2541,7 +2541,7 @@
     "bowlingStyle": "Right-arm legbreak",
     "basePriceLakhs": 150,
     "set": "AL1",
-    "previousTeamId": "lsg",
+    "previousTeamId": null,
     "stats": {
       "matches": 26,
       "wickets": 35,
@@ -2580,7 +2580,7 @@
     "bowlingStyle": "Right-arm offbreak",
     "basePriceLakhs": 150,
     "set": "SP1",
-    "previousTeamId": "csk",
+    "previousTeamId": null,
     "stats": {
       "matches": 27,
       "wickets": 25,
@@ -2650,7 +2650,7 @@
     "bowlingStyle": "Slow left-arm orthodox",
     "basePriceLakhs": 75,
     "set": "SP2",
-    "previousTeamId": "gt",
+    "previousTeamId": null,
     "stats": {
       "matches": 10,
       "wickets": 13,
@@ -2755,7 +2755,7 @@
     "bowlingStyle": "N/A",
     "basePriceLakhs": 50,
     "set": "UWK1",
-    "previousTeamId": "dc",
+    "previousTeamId": null,
     "stats": {
       "matches": 18,
       "runs": 360,
@@ -2790,7 +2790,7 @@
     "bowlingStyle": "Right-arm legbreak",
     "basePriceLakhs": 30,
     "set": "UBA1",
-    "previousTeamId": "mi",
+    "previousTeamId": null,
     "stats": {
       "matches": 20,
       "runs": 350,
@@ -2895,7 +2895,7 @@
     "bowlingStyle": "Right-arm offbreak",
     "basePriceLakhs": 40,
     "set": "UAL1",
-    "previousTeamId": "gt",
+    "previousTeamId": null,
     "stats": {
       "matches": 40,
       "runs": 553,
@@ -3145,7 +3145,7 @@
     "bowlingStyle": "Right-arm medium-fast",
     "basePriceLakhs": 50,
     "set": "FA2",
-    "previousTeamId": "csk",
+    "previousTeamId": null,
     "stats": {
       "matches": 36,
       "wickets": 42,
@@ -3323,7 +3323,7 @@
     "bowlingStyle": "Right-arm fast-medium",
     "basePriceLakhs": 30,
     "set": "UFA1",
-    "previousTeamId": "dc",
+    "previousTeamId": null,
     "stats": {
       "matches": 11,
       "wickets": 10,
@@ -3397,7 +3397,7 @@
     "bowlingStyle": "Right-arm offbreak",
     "basePriceLakhs": 200,
     "set": "BA1",
-    "previousTeamId": "gt",
+    "previousTeamId": null,
     "stats": {
       "matches": 79,
       "runs": 2128,
@@ -3432,7 +3432,7 @@
     "bowlingStyle": "Right-arm offbreak",
     "basePriceLakhs": 100,
     "set": "BA2",
-    "previousTeamId": "srh",
+    "previousTeamId": null,
     "stats": {
       "matches": 131,
       "runs": 2756,
@@ -3572,7 +3572,7 @@
     "bowlingStyle": "Right-arm offbreak",
     "basePriceLakhs": 150,
     "set": "BA1",
-    "previousTeamId": "dc",
+    "previousTeamId": null,
     "stats": {
       "matches": 127,
       "runs": 3078,
@@ -3607,7 +3607,7 @@
     "bowlingStyle": "Right-arm medium",
     "basePriceLakhs": 75,
     "set": "BA2",
-    "previousTeamId": "srh",
+    "previousTeamId": null,
     "stats": {
       "matches": 100,
       "runs": 2291,
@@ -3817,7 +3817,7 @@
     "bowlingStyle": "Right-arm medium",
     "basePriceLakhs": 200,
     "set": "BA1",
-    "previousTeamId": "dc",
+    "previousTeamId": null,
     "stats": {
       "matches": 12,
       "runs": 190,
@@ -3852,7 +3852,7 @@
     "bowlingStyle": "Right-arm offbreak",
     "basePriceLakhs": 150,
     "set": "BA2",
-    "previousTeamId": "pbks",
+    "previousTeamId": null,
     "stats": {
       "matches": 22,
       "runs": 473,
@@ -3992,7 +3992,7 @@
     "bowlingStyle": "Right-arm medium",
     "basePriceLakhs": 200,
     "set": "BA1",
-    "previousTeamId": "csk",
+    "previousTeamId": null,
     "stats": {
       "matches": 15,
       "runs": 351,
@@ -4245,7 +4245,7 @@
     "bowlingStyle": "Slow left-arm orthodox",
     "basePriceLakhs": 150,
     "set": "AL1",
-    "previousTeamId": "kkr",
+    "previousTeamId": null,
     "stats": {
       "matches": 18,
       "runs": 413,
@@ -4366,7 +4366,7 @@
     "bowlingStyle": "Right-arm offbreak",
     "basePriceLakhs": 150,
     "set": "AL2",
-    "previousTeamId": "mi",
+    "previousTeamId": null,
     "stats": {
       "matches": 24,
       "runs": 215,
@@ -4407,7 +4407,7 @@
     "bowlingStyle": "Right-arm offbreak",
     "basePriceLakhs": 125,
     "set": "AL1",
-    "previousTeamId": "pbks",
+    "previousTeamId": null,
     "stats": {
       "matches": 9,
       "runs": 182,
@@ -4571,7 +4571,7 @@
     "bowlingStyle": "Right-arm offbreak",
     "basePriceLakhs": 75,
     "set": "AL2",
-    "previousTeamId": "lsg",
+    "previousTeamId": null,
     "stats": {
       "matches": 125,
       "runs": 1496,
@@ -4612,7 +4612,7 @@
     "bowlingStyle": "Right-arm medium",
     "basePriceLakhs": 50,
     "set": "AL2",
-    "previousTeamId": "gt",
+    "previousTeamId": null,
     "stats": {
       "matches": 78,
       "runs": 1233,
@@ -4694,7 +4694,7 @@
     "bowlingStyle": "Slow left-arm orthodox",
     "basePriceLakhs": 125,
     "set": "AL2",
-    "previousTeamId": "rcb",
+    "previousTeamId": null,
     "stats": {
       "matches": 0,
       "runs": 0,
@@ -4772,7 +4772,7 @@
     "bowlingStyle": "Left-arm fast-medium",
     "basePriceLakhs": 100,
     "set": "AL2",
-    "previousTeamId": "lsg",
+    "previousTeamId": null,
     "stats": {
       "matches": 16,
       "runs": 44,
@@ -4813,7 +4813,7 @@
     "bowlingStyle": "Right-arm fast-medium",
     "basePriceLakhs": 200,
     "set": "AL1",
-    "previousTeamId": "pbks",
+    "previousTeamId": null,
     "stats": {
       "matches": 21,
       "runs": 78,
@@ -4854,7 +4854,7 @@
     "bowlingStyle": "Left-arm fast-medium",
     "basePriceLakhs": 150,
     "set": "AL2",
-    "previousTeamId": "lsg",
+    "previousTeamId": null,
     "stats": {
       "matches": 11,
       "runs": 53,
@@ -4895,7 +4895,7 @@
     "bowlingStyle": "Right-arm medium-fast",
     "basePriceLakhs": 75,
     "set": "AL2",
-    "previousTeamId": "dc",
+    "previousTeamId": null,
     "stats": {
       "matches": 0,
       "runs": 0,
@@ -5012,7 +5012,7 @@
     "bowlingStyle": "Slow left-arm orthodox",
     "basePriceLakhs": 30,
     "set": "UBA2",
-    "previousTeamId": "mi",
+    "previousTeamId": null,
     "stats": {
       "matches": 2,
       "runs": 0,
@@ -5053,7 +5053,7 @@
     "bowlingStyle": "Right-arm offbreak",
     "basePriceLakhs": 30,
     "set": "UBA2",
-    "previousTeamId": "rr",
+    "previousTeamId": null,
     "stats": {
       "matches": 1,
       "runs": 24,
@@ -5131,7 +5131,7 @@
     "bowlingStyle": "Right-arm fast-medium",
     "basePriceLakhs": 30,
     "set": "UAL1",
-    "previousTeamId": "csk",
+    "previousTeamId": null,
     "stats": {
       "matches": 2,
       "runs": 0,
@@ -5172,7 +5172,7 @@
     "bowlingStyle": "N/A",
     "basePriceLakhs": 200,
     "set": "WK1",
-    "previousTeamId": "pbks",
+    "previousTeamId": null,
     "stats": {
       "matches": 52,
       "runs": 1674,
@@ -5312,7 +5312,7 @@
     "bowlingStyle": "N/A",
     "basePriceLakhs": 150,
     "set": "WK2",
-    "previousTeamId": "kkr",
+    "previousTeamId": null,
     "stats": {
       "matches": 30,
       "runs": 503,
@@ -5347,7 +5347,7 @@
     "bowlingStyle": "N/A",
     "basePriceLakhs": 125,
     "set": "WK2",
-    "previousTeamId": "dc",
+    "previousTeamId": null,
     "stats": {
       "matches": 9,
       "runs": 183,
@@ -5416,7 +5416,7 @@
     "bowlingStyle": "N/A",
     "basePriceLakhs": 50,
     "set": "WK2",
-    "previousTeamId": "kkr",
+    "previousTeamId": null,
     "stats": {
       "matches": 10,
       "runs": 199,
@@ -5556,7 +5556,7 @@
     "bowlingStyle": "N/A",
     "basePriceLakhs": 30,
     "set": "UWK1",
-    "previousTeamId": "gt",
+    "previousTeamId": null,
     "stats": {
       "matches": 0,
       "runs": 0,
@@ -5624,7 +5624,7 @@
     "bowlingStyle": "N/A",
     "basePriceLakhs": 30,
     "set": "UWK1",
-    "previousTeamId": "kkr",
+    "previousTeamId": null,
     "stats": {
       "matches": 13,
       "runs": 162,
@@ -5728,7 +5728,7 @@
     "bowlingStyle": "Right-arm fast",
     "basePriceLakhs": 200,
     "set": "FA1",
-    "previousTeamId": "pbks",
+    "previousTeamId": null,
     "stats": {
       "matches": 52,
       "wickets": 52,
@@ -5763,7 +5763,7 @@
     "bowlingStyle": "Right-arm fast",
     "basePriceLakhs": 200,
     "set": "FA1",
-    "previousTeamId": "lsg",
+    "previousTeamId": null,
     "stats": {
       "matches": 49,
       "wickets": 61,
@@ -5798,7 +5798,7 @@
     "bowlingStyle": "Right-arm fast",
     "basePriceLakhs": 150,
     "set": "FA1",
-    "previousTeamId": "mi",
+    "previousTeamId": null,
     "stats": {
       "matches": 14,
       "wickets": 15,
@@ -5833,7 +5833,7 @@
     "bowlingStyle": "Left-arm fast",
     "basePriceLakhs": 150,
     "set": "FA1",
-    "previousTeamId": "gt",
+    "previousTeamId": null,
     "stats": {
       "matches": 12,
       "wickets": 7,
@@ -5903,7 +5903,7 @@
     "bowlingStyle": "Right-arm medium-fast",
     "basePriceLakhs": 150,
     "set": "FA1",
-    "previousTeamId": "lsg",
+    "previousTeamId": null,
     "stats": {
       "matches": 18,
       "wickets": 25,
@@ -5938,7 +5938,7 @@
     "bowlingStyle": "Left-arm fast-medium",
     "basePriceLakhs": 150,
     "set": "FA1",
-    "previousTeamId": "srh",
+    "previousTeamId": null,
     "stats": {
       "matches": 12,
       "wickets": 6,
@@ -5973,7 +5973,7 @@
     "bowlingStyle": "Right-arm fast",
     "basePriceLakhs": 150,
     "set": "FA1",
-    "previousTeamId": "rcb",
+    "previousTeamId": null,
     "stats": {
       "matches": 22,
       "wickets": 21,
@@ -6008,7 +6008,7 @@
     "bowlingStyle": "Right-arm fast",
     "basePriceLakhs": 100,
     "set": "FA2",
-    "previousTeamId": "lsg",
+    "previousTeamId": null,
     "stats": {
       "matches": 0,
       "wickets": 0,
@@ -6077,7 +6077,7 @@
     "bowlingStyle": "Left-arm fast-medium",
     "basePriceLakhs": 100,
     "set": "FA2",
-    "previousTeamId": "mi",
+    "previousTeamId": null,
     "stats": {
       "matches": 0,
       "wickets": 0,
@@ -6111,7 +6111,7 @@
     "bowlingStyle": "Right-arm fast-medium",
     "basePriceLakhs": 150,
     "set": "FA1",
-    "previousTeamId": "lsg",
+    "previousTeamId": null,
     "stats": {
       "matches": 0,
       "wickets": 0,
@@ -6180,7 +6180,7 @@
     "bowlingStyle": "Left-arm fast-medium",
     "basePriceLakhs": 150,
     "set": "FA1",
-    "previousTeamId": "rcb",
+    "previousTeamId": null,
     "stats": {
       "matches": 6,
       "wickets": 5,
@@ -6215,7 +6215,7 @@
     "bowlingStyle": "Right-arm fast",
     "basePriceLakhs": 200,
     "set": "FA1",
-    "previousTeamId": "lsg",
+    "previousTeamId": null,
     "stats": {
       "matches": 6,
       "wickets": 11,
@@ -6250,7 +6250,7 @@
     "bowlingStyle": "Right-arm fast",
     "basePriceLakhs": 150,
     "set": "FA1",
-    "previousTeamId": "kkr",
+    "previousTeamId": null,
     "stats": {
       "matches": 0,
       "wickets": 0,
@@ -6284,7 +6284,7 @@
     "bowlingStyle": "Right-arm fast-medium",
     "basePriceLakhs": 75,
     "set": "FA2",
-    "previousTeamId": "dc",
+    "previousTeamId": null,
     "stats": {
       "matches": 104,
       "wickets": 86,
@@ -6319,7 +6319,7 @@
     "bowlingStyle": "Right-arm fast",
     "basePriceLakhs": 100,
     "set": "FA2",
-    "previousTeamId": "gt",
+    "previousTeamId": null,
     "stats": {
       "matches": 148,
       "wickets": 144,
@@ -6388,7 +6388,7 @@
     "bowlingStyle": "Right-arm fast-medium",
     "basePriceLakhs": 100,
     "set": "FA1",
-    "previousTeamId": "rcb",
+    "previousTeamId": null,
     "stats": {
       "matches": 14,
       "wickets": 10,
@@ -6493,7 +6493,7 @@
     "bowlingStyle": "Right-arm fast-medium",
     "basePriceLakhs": 75,
     "set": "FA2",
-    "previousTeamId": "lsg",
+    "previousTeamId": null,
     "stats": {
       "matches": 32,
       "wickets": 30,
@@ -6563,7 +6563,7 @@
     "bowlingStyle": "Right-arm fast",
     "basePriceLakhs": 75,
     "set": "FA2",
-    "previousTeamId": "srh",
+    "previousTeamId": null,
     "stats": {
       "matches": 42,
       "wickets": 29,
@@ -6598,7 +6598,7 @@
     "bowlingStyle": "Right-arm fast",
     "basePriceLakhs": 75,
     "set": "FA2",
-    "previousTeamId": "rr",
+    "previousTeamId": null,
     "stats": {
       "matches": 32,
       "wickets": 23,
@@ -6633,7 +6633,7 @@
     "bowlingStyle": "Left-arm medium-fast",
     "basePriceLakhs": 50,
     "set": "FA2",
-    "previousTeamId": "kkr",
+    "previousTeamId": null,
     "stats": {
       "matches": 19,
       "wickets": 20,
@@ -6668,7 +6668,7 @@
     "bowlingStyle": "Left-arm medium-fast",
     "basePriceLakhs": 100,
     "set": "FA2",
-    "previousTeamId": "srh",
+    "previousTeamId": null,
     "stats": {
       "matches": 114,
       "wickets": 100,
@@ -6703,7 +6703,7 @@
     "bowlingStyle": "Right-arm fast-medium",
     "basePriceLakhs": 30,
     "set": "UFA1",
-    "previousTeamId": "mi",
+    "previousTeamId": null,
     "stats": {
       "matches": 17,
       "wickets": 23,
@@ -6773,7 +6773,7 @@
     "bowlingStyle": "Right-arm medium-fast",
     "basePriceLakhs": 30,
     "set": "UFA1",
-    "previousTeamId": "pbks",
+    "previousTeamId": null,
     "stats": {
       "matches": 1,
       "wickets": 2,
@@ -6843,7 +6843,7 @@
     "bowlingStyle": "Right-arm fast-medium",
     "basePriceLakhs": 30,
     "set": "UFA1",
-    "previousTeamId": "csk",
+    "previousTeamId": null,
     "stats": {
       "matches": 14,
       "wickets": 11,
@@ -6913,7 +6913,7 @@
     "bowlingStyle": "Right-arm legbreak",
     "basePriceLakhs": 200,
     "set": "SP1",
-    "previousTeamId": "rr",
+    "previousTeamId": null,
     "stats": {
       "matches": 22,
       "wickets": 31,
@@ -6983,7 +6983,7 @@
     "bowlingStyle": "Right-arm offbreak",
     "basePriceLakhs": 150,
     "set": "SP1",
-    "previousTeamId": "kkr",
+    "previousTeamId": null,
     "stats": {
       "matches": 20,
       "wickets": 19,
@@ -7018,7 +7018,7 @@
     "bowlingStyle": "Right-arm offbreak",
     "basePriceLakhs": 75,
     "set": "SP2",
-    "previousTeamId": "kkr",
+    "previousTeamId": null,
     "stats": {
       "matches": 0,
       "wickets": 0,
@@ -7052,7 +7052,7 @@
     "bowlingStyle": "Slow left-arm orthodox",
     "basePriceLakhs": 75,
     "set": "SP1",
-    "previousTeamId": "rr",
+    "previousTeamId": null,
     "stats": {
       "matches": 2,
       "wickets": 2,
@@ -7226,7 +7226,7 @@
     "bowlingStyle": "Right-arm legbreak",
     "basePriceLakhs": 50,
     "set": "SP2",
-    "previousTeamId": "rcb",
+    "previousTeamId": null,
     "stats": {
       "matches": 90,
       "wickets": 83,
@@ -7337,7 +7337,7 @@
     "bowlingStyle": "Right-arm legbreak",
     "basePriceLakhs": 50,
     "set": "SP2",
-    "previousTeamId": "srh",
+    "previousTeamId": null,
     "stats": {
       "matches": 40,
       "wickets": 37,
@@ -7372,7 +7372,7 @@
     "bowlingStyle": "Right-arm fast",
     "basePriceLakhs": 50,
     "set": "FA2",
-    "previousTeamId": "rr",
+    "previousTeamId": null,
     "stats": {
       "matches": 12,
       "wickets": 14,
@@ -7477,7 +7477,7 @@
     "bowlingStyle": "Left-arm wrist-spin",
     "basePriceLakhs": 30,
     "set": "USP1",
-    "previousTeamId": "mi",
+    "previousTeamId": null,
     "stats": {
       "matches": 16,
       "wickets": 12,
@@ -7801,7 +7801,7 @@
     "bowlingStyle": "Right-arm fast",
     "basePriceLakhs": 30,
     "set": "UBA2",
-    "previousTeamId": "pbks",
+    "previousTeamId": null,
     "stats": {
       "matches": 0,
       "wickets": 0,
@@ -7835,7 +7835,7 @@
     "bowlingStyle": "Right-arm offbreak",
     "basePriceLakhs": 30,
     "set": "UBA2",
-    "previousTeamId": "dc",
+    "previousTeamId": null,
     "stats": {
       "matches": 0,
       "runs": 0,
@@ -7869,7 +7869,7 @@
     "bowlingStyle": "Right-arm legbreak",
     "basePriceLakhs": 30,
     "set": "UBA1",
-    "previousTeamId": "csk",
+    "previousTeamId": null,
     "stats": {
       "matches": 0,
       "runs": 0,
@@ -8074,7 +8074,7 @@
     "bowlingStyle": "Right-arm fast-medium",
     "basePriceLakhs": 30,
     "set": "UFA1",
-    "previousTeamId": "lsg",
+    "previousTeamId": null,
     "stats": {
       "matches": 0,
       "wickets": 0,
@@ -8108,7 +8108,7 @@
     "bowlingStyle": "Left-arm medium-fast",
     "basePriceLakhs": 30,
     "set": "UAL1",
-    "previousTeamId": "lsg",
+    "previousTeamId": null,
     "stats": {
       "matches": 0,
       "runs": 0,
@@ -8147,7 +8147,7 @@
     "bowlingStyle": "Right-arm medium",
     "basePriceLakhs": 30,
     "set": "UBA2",
-    "previousTeamId": "lsg",
+    "previousTeamId": null,
     "stats": {
       "matches": 5,
       "runs": 93,
@@ -8186,7 +8186,7 @@
     "bowlingStyle": "Slow left-arm orthodox",
     "basePriceLakhs": 30,
     "set": "UAL1",
-    "previousTeamId": "rcb",
+    "previousTeamId": null,
     "stats": {
       "matches": 19,
       "runs": 65,
@@ -8227,7 +8227,7 @@
     "bowlingStyle": "Right-arm medium-fast",
     "basePriceLakhs": 30,
     "set": "UBA2",
-    "previousTeamId": "rcb",
+    "previousTeamId": null,
     "stats": {
       "matches": 0,
       "runs": 0,
@@ -8264,7 +8264,7 @@
     "bowlingStyle": "Right-arm offbreak",
     "basePriceLakhs": 30,
     "set": "UBA2",
-    "previousTeamId": "rcb",
+    "previousTeamId": null,
     "stats": {
       "matches": 3,
       "runs": 18,
@@ -8299,7 +8299,7 @@
     "bowlingStyle": "Slow left-arm orthodox",
     "basePriceLakhs": 50,
     "set": "UAL1",
-    "previousTeamId": "rcb",
+    "previousTeamId": null,
     "stats": {
       "matches": 40,
       "runs": 527,
@@ -8340,7 +8340,7 @@
     "bowlingStyle": "Right-arm medium",
     "basePriceLakhs": 30,
     "set": "UBA1",
-    "previousTeamId": "rcb",
+    "previousTeamId": null,
     "stats": {
       "matches": 11,
       "runs": 126,
@@ -8375,7 +8375,7 @@
     "bowlingStyle": "Right-arm offbreak",
     "basePriceLakhs": 30,
     "set": "UAL1",
-    "previousTeamId": "dc",
+    "previousTeamId": null,
     "stats": {
       "matches": 27,
       "runs": 305,
@@ -8416,7 +8416,7 @@
     "bowlingStyle": "Right-arm offbreak",
     "basePriceLakhs": 30,
     "set": "UBA1",
-    "previousTeamId": "dc",
+    "previousTeamId": null,
     "stats": {
       "matches": 4,
       "runs": 16,
@@ -8451,7 +8451,7 @@
     "bowlingStyle": "Right-arm fast-medium",
     "basePriceLakhs": 30,
     "set": "UFA1",
-    "previousTeamId": "gt",
+    "previousTeamId": null,
     "stats": {
       "matches": 6,
       "wickets": 6,
@@ -8527,7 +8527,7 @@
     "bowlingStyle": "Right-arm legbreak",
     "basePriceLakhs": 30,
     "set": "UBA1",
-    "previousTeamId": "gt",
+    "previousTeamId": null,
     "stats": {
       "matches": 27,
       "runs": 292,
@@ -8562,7 +8562,7 @@
     "bowlingStyle": "Left-arm fast-medium",
     "basePriceLakhs": 30,
     "set": "UBA2",
-    "previousTeamId": "rr",
+    "previousTeamId": null,
     "stats": {
       "matches": 0,
       "wickets": 0,
@@ -8596,7 +8596,7 @@
     "bowlingStyle": "N/A",
     "basePriceLakhs": 30,
     "set": "UBA2",
-    "previousTeamId": "rr",
+    "previousTeamId": null,
     "stats": {
       "matches": 0,
       "runs": 0,
@@ -8665,7 +8665,7 @@
     "bowlingStyle": "Slow left-arm orthodox",
     "basePriceLakhs": 30,
     "set": "UBA1",
-    "previousTeamId": "pbks",
+    "previousTeamId": null,
     "stats": {
       "matches": 10,
       "runs": 260,
@@ -8700,7 +8700,7 @@
     "bowlingStyle": "Right-arm medium-fast",
     "basePriceLakhs": 50,
     "set": "AL2",
-    "previousTeamId": "pbks",
+    "previousTeamId": null,
     "stats": {
       "matches": 39,
       "runs": 210,
@@ -8741,7 +8741,7 @@
     "bowlingStyle": "Right-arm offbreak",
     "basePriceLakhs": 30,
     "set": "UBA2",
-    "previousTeamId": "pbks",
+    "previousTeamId": null,
     "stats": {
       "matches": 0,
       "runs": 0,
@@ -8775,7 +8775,7 @@
     "bowlingStyle": "Right-arm medium",
     "basePriceLakhs": 30,
     "set": "UBA2",
-    "previousTeamId": "srh",
+    "previousTeamId": null,
     "stats": {
       "matches": 7,
       "runs": 29,
@@ -8814,7 +8814,7 @@
     "bowlingStyle": "N/A",
     "basePriceLakhs": 30,
     "set": "UWK1",
-    "previousTeamId": "srh",
+    "previousTeamId": null,
     "stats": {
       "matches": 0,
       "runs": 0,
@@ -8848,7 +8848,7 @@
     "bowlingStyle": "Right-arm offbreak",
     "basePriceLakhs": 30,
     "set": "UBA1",
-    "previousTeamId": "srh",
+    "previousTeamId": null,
     "stats": {
       "matches": 9,
       "runs": 139,
@@ -8992,7 +8992,7 @@
     "bowlingStyle": "Slow left-arm orthodox",
     "basePriceLakhs": 30,
     "set": "UAL1",
-    "previousTeamId": "rcb",
+    "previousTeamId": null,
     "stats": {
       "matches": 8,
       "runs": 0,
@@ -9033,7 +9033,7 @@
     "bowlingStyle": "Right-arm legbreak",
     "basePriceLakhs": 30,
     "set": "UBA2",
-    "previousTeamId": "rcb",
+    "previousTeamId": null,
     "stats": {
       "matches": 0,
       "wickets": 0,
@@ -9067,7 +9067,7 @@
     "bowlingStyle": "Left-arm medium-fast",
     "basePriceLakhs": 30,
     "set": "UBA2",
-    "previousTeamId": "rcb",
+    "previousTeamId": null,
     "stats": {
       "matches": 0,
       "wickets": 0,
@@ -9135,7 +9135,7 @@
     "bowlingStyle": "N/A",
     "basePriceLakhs": 30,
     "set": "UBA2",
-    "previousTeamId": "mi",
+    "previousTeamId": null,
     "stats": {
       "matches": 0,
       "runs": 0,
@@ -9169,7 +9169,7 @@
     "bowlingStyle": "Left-arm fast",
     "basePriceLakhs": 75,
     "set": "FA2",
-    "previousTeamId": "mi",
+    "previousTeamId": null,
     "stats": {
       "matches": 4,
       "wickets": 1,
@@ -9204,7 +9204,7 @@
     "bowlingStyle": "Left-arm fast-medium",
     "basePriceLakhs": 75,
     "set": "FA2",
-    "previousTeamId": "mi",
+    "previousTeamId": null,
     "stats": {
       "matches": 2,
       "wickets": 1,
@@ -9273,7 +9273,7 @@
     "bowlingStyle": "Right-arm fast",
     "basePriceLakhs": 75,
     "set": "FA2",
-    "previousTeamId": "kkr",
+    "previousTeamId": null,
     "stats": {
       "matches": 20,
       "wickets": 13,
@@ -9343,7 +9343,7 @@
     "bowlingStyle": "Right-arm fast",
     "basePriceLakhs": 150,
     "set": "FA1",
-    "previousTeamId": "dc",
+    "previousTeamId": null,
     "stats": {
       "matches": 4,
       "wickets": 3,
@@ -9587,7 +9587,7 @@
     "bowlingStyle": "Right-arm fast-medium",
     "basePriceLakhs": 75,
     "set": "FA2",
-    "previousTeamId": "dc",
+    "previousTeamId": null,
     "stats": {
       "matches": 0,
       "wickets": 0,
@@ -9656,7 +9656,7 @@
     "bowlingStyle": "Left-arm fast-medium",
     "basePriceLakhs": 75,
     "set": "FA2",
-    "previousTeamId": "rr",
+    "previousTeamId": null,
     "stats": {
       "matches": 8,
       "wickets": 11,
@@ -9966,7 +9966,7 @@
     "bowlingStyle": "Right-arm medium-fast",
     "basePriceLakhs": 30,
     "set": "UBA2",
-    "previousTeamId": "rr",
+    "previousTeamId": null,
     "stats": {
       "matches": 7,
       "wickets": 7,
@@ -10111,7 +10111,7 @@
     "bowlingStyle": "Right-arm medium-fast",
     "basePriceLakhs": 30,
     "set": "UBA2",
-    "previousTeamId": "dc",
+    "previousTeamId": null,
     "stats": {
       "matches": 0,
       "runs": 0,
@@ -10150,7 +10150,7 @@
     "bowlingStyle": "Right-arm legbreak",
     "basePriceLakhs": 30,
     "set": "UBA2",
-    "previousTeamId": "dc",
+    "previousTeamId": null,
     "stats": {
       "matches": 4,
       "wickets": 1,
