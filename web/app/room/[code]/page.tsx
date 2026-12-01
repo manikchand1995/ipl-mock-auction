@@ -15,6 +15,7 @@ import FranchiseSidebar from '@/components/FranchiseSidebar';
 import LobbyView from '@/components/LobbyView';
 import PostAuctionView from '@/components/PostAuctionView';
 import RetentionPhase from '@/components/RetentionPhase';
+import ThemeToggle from '@/components/ThemeToggle';
 import { soundManager } from '@/components/SoundManager';
 import {
   clearSession,
@@ -229,7 +230,8 @@ export default function RoomPage() {
           </span>
         </div>
 
-        <div className="flex items-center gap-2 text-xs">
+        <div className="flex items-center gap-2.5 text-xs">
+          <ThemeToggle className="px-2.5 py-1 text-[11px]" />
           {connected ? (
             <span className="flex items-center gap-1 text-emerald-400">
               <Wifi className="h-3.5 w-3.5" /> Live

@@ -7,17 +7,24 @@ export default function ThemeToggle({ className = '' }: { className?: string }) 
   const [isDay, setIsDay] = useState(false);
 
   useEffect(() => {
-    const saved = localStorage.getItem('ipl_theme');
-    const day = saved === 'day';
-    setIsDay(day);
-    document.documentElement.classList.toggle('day-mode', day);
+    const sync = () => {
+      const saved = localStorage.getItem('ipl_theme');
+      const day = saved === 'day';
+      setIsDay(day);
+      document.documentElement.classList.toggle('day-mode', day);
+    };
+    sync();
+    window.addEventListener('ipl-theme-change', sync);
+    return () => window.removeEventListener('ipl-theme-change', sync);
   }, []);
 
   const toggle = () => {
-    const next = !isDay;
-    setIsDay(next);
+    const currentlyDay = document.documentElement.classList.contains('day-mode');
+    const next = !currentlyDay;
     localStorage.setItem('ipl_theme', next ? 'day' : 'night');
     document.documentElement.classList.toggle('day-mode', next);
+    setIsDay(next);
+    window.dispatchEvent(new Event('ipl-theme-change'));
   };
 
   return (

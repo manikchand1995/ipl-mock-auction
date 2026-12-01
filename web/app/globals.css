@@ -68,12 +68,24 @@ html.day-mode .bg-slate-950\/40 {
 }
 
 html.day-mode .bg-slate-900,
+html.day-mode .bg-slate-900\/95,
 html.day-mode .bg-slate-900\/90,
 html.day-mode .bg-slate-900\/85,
 html.day-mode .bg-slate-900\/80,
 html.day-mode .bg-slate-900\/70,
+html.day-mode .bg-slate-900\/60,
 html.day-mode .bg-slate-900\/50 {
   background-color: #ffffff !important;
+}
+
+html.day-mode .bg-slate-950\/50 {
+  background-color: #f8fafc !important;
+}
+
+html.day-mode .from-slate-900 {
+  --tw-gradient-from: #ffffff !important;
+  --tw-gradient-via: #f8fafc !important;
+  --tw-gradient-to: #f1f5f9 !important;
 }
 
 html.day-mode .bg-slate-800,
