@@ -84,6 +84,16 @@ export default function RetentionPhase({
 
   const overseasCount = selectedPlayers.filter((p) => p.isOverseas).length;
 
+  const humanTeams = Object.values(state.teams).filter(
+    (t) => t.ownerType === 'HUMAN'
+  );
+  const isSingleHuman = humanTeams.length <= 1;
+  const otherHumansPending = humanTeams.some(
+    (t) =>
+      t.franchise.id !== myTeam?.franchise.id &&
+      !state.retentionReadyTeams.includes(t.franchise.id)
+  );
+
   const togglePlayer = (id: string) => {
     if (isLocked) return;
     if (selectedIds.includes(id)) {
@@ -127,15 +137,18 @@ export default function RetentionPhase({
               className="flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-emerald-400"
             >
               <Lock className="h-4 w-4" />
-              Lock Retentions ({selectedIds.length})
+              {isSingleHuman
+                ? `Confirm Retentions & Start Auction (${selectedIds.length})`
+                : `Lock My Retentions (${selectedIds.length})`}
             </button>
           )}
-          {isHost && (
+          {isHost && (!myTeam || isLocked) && otherHumansPending && (
             <button
               onClick={onForceStartBidding}
               className="rounded-xl border border-amber-400/50 bg-amber-500/10 px-4 py-2.5 text-xs font-bold text-amber-300 transition hover:bg-amber-500/20"
+              title="Start live bidding immediately without waiting for other human managers"
             >
-              Begin Live Bidding Now
+              Skip Waiting &amp; Start Bidding
             </button>
           )}
         </div>
