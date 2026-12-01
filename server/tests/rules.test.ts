@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import playersData from '../../shared/data/players.json';
-import { DEFAULT_ROOM_CONFIG, IPL_FRANCHISES } from '../../shared/constants';
+import {
+  DEFAULT_ROOM_CONFIG,
+  IPL_2027_PURSE_LAKHS,
+  IPL_2027_RETAINED_NAMES,
+  IPL_FRANCHISES,
+} from '../../shared/constants';
 import {
   calculateRetentionCostLakhs,
   formatINR,
@@ -494,33 +499,72 @@ test('skipMultipleLots works in SINGLE_PLAYER mode and is ignored in MULTIPLAYER
   }
 });
 
-test('submitHumanRetention enforces official max 5 capped and max 2 uncapped limits', () => {
-  const pool = playersData as Player[];
-  const uncapped = pool.filter((p) => p.isUncapped && p.previousTeamId === 'csk');
-  const capped = pool.filter((p) => !p.isUncapped && p.previousTeamId === 'csk');
+test('IPL 2027 mini auction AI retentions load official squads and purses with 0 RTM cards', () => {
   const engine = new AuctionEngine(
-    'RET001',
+    'RET2027',
     'host-tok',
-    { ...DEFAULT_ROOM_CONFIG, enableRetentionAndRTM: true, maxRetentionsAndRTM: 6 },
+    { ...DEFAULT_ROOM_CONFIG, enableRetentionAndRTM: true },
     { onStateChange: () => {}, onReaction: () => {} }
   );
   try {
     engine.assignHumanToTeam('csk', 'host-tok', 'Host');
     engine.startAuction();
-    if (uncapped.length >= 3) {
-      const errUncapped = engine.submitHumanRetention(
-        'csk',
-        uncapped.slice(0, 3).map((p) => p.id)
-      );
-      assert.equal(errUncapped, 'Max 2 uncapped retentions allowed');
+    for (const t of Object.values(engine.teams)) {
+      if (t.ownerType === 'AI') {
+        const expectedNames = IPL_2027_RETAINED_NAMES[t.franchise.id] ?? [];
+        assert.equal(
+          t.squad.length,
+          expectedNames.length,
+          `Expected ${t.franchise.id} to retain ${expectedNames.length} players, got ${t.squad.length}`
+        );
+        assert.equal(
+          t.remainingPurseLakhs,
+          IPL_2027_PURSE_LAKHS[t.franchise.id],
+          `Expected ${t.franchise.id} purse ${IPL_2027_PURSE_LAKHS[t.franchise.id]}, got ${t.remainingPurseLakhs}`
+        );
+        assert.equal(t.rtmCardsRemaining, 0);
+      }
     }
-    if (capped.length >= 6) {
-      const errCapped = engine.submitHumanRetention(
+  } finally {
+    engine.destroy();
+  }
+});
+
+test('submitHumanRetention accepts official IPL 2027 retained squad and enforces overseas limit', () => {
+  const pool = playersData as Player[];
+  const cskOfficialNames = new Set(IPL_2027_RETAINED_NAMES.csk.map((n) => n.toLowerCase()));
+  const cskOfficial = pool.filter(
+    (p) => p.previousTeamId === 'csk' && cskOfficialNames.has(p.name.toLowerCase())
+  );
+  const engine = new AuctionEngine(
+    'RET001',
+    'host-tok',
+    { ...DEFAULT_ROOM_CONFIG, enableRetentionAndRTM: true },
+    { onStateChange: () => {}, onReaction: () => {} }
+  );
+  try {
+    engine.assignHumanToTeam('csk', 'host-tok', 'Host');
+    engine.startAuction();
+
+    // More than maxOverseas (8) should be rejected
+    const manyOverseas = pool
+      .filter((p) => p.previousTeamId === 'csk' && p.isOverseas);
+    if (manyOverseas.length > DEFAULT_ROOM_CONFIG.maxOverseas) {
+      const errOs = engine.submitHumanRetention(
         'csk',
-        capped.slice(0, 6).map((p) => p.id)
+        manyOverseas.slice(0, DEFAULT_ROOM_CONFIG.maxOverseas + 1).map((p) => p.id)
       );
-      assert.equal(errCapped, 'Max 5 capped retentions allowed');
+      assert.equal(errOs, `Max ${DEFAULT_ROOM_CONFIG.maxOverseas} overseas players allowed`);
     }
+
+    const err = engine.submitHumanRetention(
+      'csk',
+      cskOfficial.map((p) => p.id)
+    );
+    assert.equal(err, null);
+    assert.equal(engine.teams['csk'].squad.length, IPL_2027_RETAINED_NAMES.csk.length);
+    assert.equal(engine.teams['csk'].remainingPurseLakhs, IPL_2027_PURSE_LAKHS.csk);
+    assert.equal(engine.teams['csk'].rtmCardsRemaining, 0);
   } finally {
     engine.destroy();
   }
@@ -559,32 +603,4 @@ test('skipping all sets after 3 retentions auto-fills human squad up to minSquad
   } finally {
     engine.destroy();
   }
-});
-
-test('AI teams retain varied player counts (1-5) respecting capped/uncapped limits', () => {
-  const counts = new Set<number>();
-  for (let i = 0; i < 4; i++) {
-    const engine = new AuctionEngine(
-      `AIRET${i}`,
-      'host-tok',
-      { ...DEFAULT_ROOM_CONFIG, enableRetentionAndRTM: true },
-      { onStateChange: () => {}, onReaction: () => {} }
-    );
-    try {
-      engine.assignHumanToTeam('csk', 'host-tok', 'Host');
-      engine.startAuction();
-      for (const t of Object.values(engine.teams)) {
-        if (t.ownerType === 'AI') {
-          counts.add(t.squad.length);
-          const capped = t.squad.filter((s) => !s.player.isUncapped).length;
-          const uncapped = t.squad.filter((s) => s.player.isUncapped).length;
-          assert.ok(capped <= 5, `AI ${t.franchise.id} exceeded 5 capped retentions`);
-          assert.ok(uncapped <= 2, `AI ${t.franchise.id} exceeded 2 uncapped retentions`);
-        }
-      }
-    } finally {
-      engine.destroy();
-    }
-  }
-  assert.ok(counts.size >= 3, `Expected varied AI retention counts, got: ${[...counts].join(', ')}`);
 });

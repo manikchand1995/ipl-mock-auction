@@ -4,10 +4,11 @@ import {
   AI_PERSONALITIES,
   AUCTION_SET_LABELS,
   AUCTION_SET_ORDER,
+  IPL_2027_PURSE_LAKHS,
+  IPL_2027_RETAINED_NAMES,
   IPL_FRANCHISES,
 } from '../shared/constants';
 import {
-  calculateRetentionCostLakhs,
   formatINR,
   getBidIncrementLakhs,
   getMaxAllowedBidLakhs,
@@ -272,58 +273,21 @@ export class AuctionEngine {
     }
   }
 
+  private getOfficialRetainedPlayersForTeam(teamId: string): Player[] {
+    const names = IPL_2027_RETAINED_NAMES[teamId] ?? [];
+    const nameSet = new Set(names.map((n) => n.toLowerCase()));
+    return (playersData as Player[]).filter(
+      (p) => p.previousTeamId === teamId && nameSet.has(p.name.toLowerCase())
+    );
+  }
+
   private autoSelectAIRetentionForTeam(team: TeamState): void {
-    const retainedIds = new Set<string>();
-    const eligible = (playersData as Player[])
-      .filter(
-        (p) =>
-          p.previousTeamId === team.franchise.id &&
-          (p.isUncapped ? p.ratings.overall >= 76 : p.ratings.overall >= 84)
-      )
-      .sort((a, b) => b.ratings.overall - a.ratings.overall);
-
-    // Varied AI retention targets: 1, 2, 3 (most common), 4, or 5
-    const r = Math.random();
-    let targetCount = r < 0.12 ? 1 : r < 0.34 ? 2 : r < 0.72 ? 3 : r < 0.9 ? 4 : 5;
-    if (team.aiPersonality === 'value_hunter') targetCount = Math.min(targetCount, 2);
-    else if (team.aiPersonality === 'aggressive' && targetCount < 3) targetCount = 3;
-
-    const limit = Math.min(targetCount, this.config.maxRetentionsAndRTM);
-    const chosen: Player[] = [];
-    let overseas = 0;
-    let cappedCount = 0;
-    let uncappedCount = 0;
-    const minCappedThresholds = [89, 87, 85, 85, 84];
-
-    for (const p of eligible) {
-      if (chosen.length >= limit) break;
-      if (p.isOverseas && overseas >= 2) continue;
-      if (p.isUncapped) {
-        if (uncappedCount >= 2) continue;
-      } else {
-        if (cappedCount >= 5) continue;
-        const threshold = minCappedThresholds[cappedCount] ?? 84;
-        if (p.ratings.overall < threshold) continue;
-      }
-      chosen.push(p);
-      if (p.isOverseas) overseas++;
-      if (p.isUncapped) uncappedCount++;
-      else cappedCount++;
-    }
-
-    while (chosen.length > 0) {
-      const cost = calculateRetentionCostLakhs(chosen);
-      if (cost <= team.remainingPurseLakhs - 3500) {
-        this.applyRetentionsToTeam(team, chosen);
-        chosen.forEach((p) => retainedIds.add(p.id));
-        break;
-      }
-      chosen.pop();
-    }
+    const chosen = this.getOfficialRetainedPlayersForTeam(team.franchise.id);
+    this.applyRetentionsToTeam(team, chosen);
     this.retentionReadyTeams.add(team.franchise.id);
 
-    // Remove AI retained players from queue
-    if (retainedIds.size > 0) {
+    if (chosen.length > 0) {
+      const retainedIds = new Set(chosen.map((p) => p.id));
       this.playerQueue = this.playerQueue.filter((p) => !retainedIds.has(p.id));
     }
   }
@@ -334,23 +298,15 @@ export class AuctionEngine {
     if (!team) return 'Invalid team';
     if (this.retentionReadyTeams.has(teamId)) return 'Retentions already locked';
 
-    if (playerIds.length > this.config.maxRetentionsAndRTM) {
-      return `Max ${this.config.maxRetentionsAndRTM} retentions allowed`;
-    }
-
     const allPlayers = playersData as Player[];
-    const chosen = playerIds
+    const uniqueIds = Array.from(new Set(playerIds));
+    const chosen = uniqueIds
       .map((id) => allPlayers.find((p) => p.id === id))
       .filter((p): p is Player => Boolean(p && p.previousTeamId === teamId));
 
-    const cappedCount = chosen.filter((p) => !p.isUncapped).length;
-    const uncappedCount = chosen.filter((p) => p.isUncapped).length;
-    if (cappedCount > 5) return 'Max 5 capped retentions allowed';
-    if (uncappedCount > 2) return 'Max 2 uncapped retentions allowed';
-
-    const cost = calculateRetentionCostLakhs(chosen);
-    if (cost > team.remainingPurseLakhs - this.config.minSquadSize * 30) {
-      return 'Retention cost exceeds available purse';
+    const overseasCount = chosen.filter((p) => p.isOverseas).length;
+    if (overseasCount > this.config.maxOverseas) {
+      return `Max ${this.config.maxOverseas} overseas players allowed`;
     }
 
     this.applyRetentionsToTeam(team, chosen);
@@ -371,23 +327,27 @@ export class AuctionEngine {
   }
 
   private applyRetentionsToTeam(team: TeamState, players: Player[]): void {
-    let cappedIdx = 0;
-    const slabs = [1800, 1400, 1100, 1800, 1400, 400];
+    const teamId = team.franchise.id;
+    const officialPurse = IPL_2027_PURSE_LAKHS[teamId] ?? this.config.totalPurseLakhs;
+    const officialCount = Math.max(1, (IPL_2027_RETAINED_NAMES[teamId] ?? []).length);
+    const totalSpent = Math.max(0, this.config.totalPurseLakhs - officialPurse);
+    const perPlayerPrice = Math.max(30, Math.round(totalSpent / officialCount));
+
     for (const p of players) {
-      const price = p.isUncapped
-        ? 400
-        : slabs[Math.min(cappedIdx++, slabs.length - 1)];
-      team.remainingPurseLakhs -= price;
       team.squad.push({
         player: p,
-        priceLakhs: price,
+        priceLakhs: perPlayerPrice,
         acquiredVia: 'RETENTION',
       });
     }
-    team.rtmCardsRemaining = Math.max(
-      0,
-      this.config.maxRetentionsAndRTM - players.length
+
+    const releasedCount = Math.max(0, officialCount - players.length);
+    team.remainingPurseLakhs = Math.min(
+      this.config.totalPurseLakhs,
+      officialPurse + releasedCount * perPlayerPrice
     );
+    // Mini-auction: no RTM cards
+    team.rtmCardsRemaining = 0;
   }
 
   public beginLiveBidding(): void {

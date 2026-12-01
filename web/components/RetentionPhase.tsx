@@ -1,9 +1,10 @@
 'use client';
 
 import { CheckCircle2, Lock, Shield } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { IPL_2027_PURSE_LAKHS, IPL_2027_RETAINED_NAMES } from '@shared/constants';
 import playersData from '@shared/data/players.json';
-import { calculateRetentionCostLakhs, formatINR } from '@shared/rules';
+import { formatINR } from '@shared/rules';
 import { Player, PublicRoomState } from '@shared/types';
 
 interface RetentionPhaseProps {
@@ -19,7 +20,6 @@ export default function RetentionPhase({
   onSubmitRetention,
   onForceStartBidding,
 }: RetentionPhaseProps) {
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const isHost = state.hostToken === playerToken;
   const myTeam = Object.values(state.teams).find(
     (t) => t.playerToken === playerToken
@@ -32,30 +32,64 @@ export default function RetentionPhase({
       .sort((a, b) => b.ratings.overall - a.ratings.overall);
   }, [myTeam]);
 
+  const officialRetainedIds = useMemo(() => {
+    if (!myTeam) return [];
+    const names = IPL_2027_RETAINED_NAMES[myTeam.franchise.id] ?? [];
+    const nameSet = new Set(names.map((n) => n.toLowerCase()));
+    return eligiblePlayers
+      .filter((p) => nameSet.has(p.name.toLowerCase()))
+      .map((p) => p.id);
+  }, [myTeam, eligiblePlayers]);
+
+  const [selectedIds, setSelectedIds] = useState<string[]>(officialRetainedIds);
+  const [initializedTeamId, setInitializedTeamId] = useState<string | null>(
+    myTeam?.franchise.id ?? null
+  );
+
+  useEffect(() => {
+    if (myTeam && myTeam.franchise.id !== initializedTeamId) {
+      setSelectedIds(officialRetainedIds);
+      setInitializedTeamId(myTeam.franchise.id);
+    }
+  }, [myTeam, initializedTeamId, officialRetainedIds]);
+
   const selectedPlayers = eligiblePlayers.filter((p) =>
     selectedIds.includes(p.id)
   );
-  const totalCost = calculateRetentionCostLakhs(selectedPlayers);
-  const rtmLeft = Math.max(
-    0,
-    state.config.maxRetentionsAndRTM - selectedIds.length
+  const teamId = myTeam?.franchise.id ?? '';
+  const officialPurse =
+    IPL_2027_PURSE_LAKHS[teamId] ?? state.config.totalPurseLakhs;
+  const officialCount = Math.max(
+    1,
+    (IPL_2027_RETAINED_NAMES[teamId] ?? []).length
   );
+  const perPlayerPrice = Math.max(
+    30,
+    Math.round((state.config.totalPurseLakhs - officialPurse) / officialCount)
+  );
+  const releasedCount = Math.max(0, officialCount - selectedIds.length);
+  const purseEnteringAuction = Math.min(
+    state.config.totalPurseLakhs,
+    officialPurse + releasedCount * perPlayerPrice
+  );
+  const totalCost = Math.max(0, state.config.totalPurseLakhs - purseEnteringAuction);
+
   const isLocked = myTeam
     ? state.retentionReadyTeams.includes(myTeam.franchise.id)
     : true;
 
-  const cappedCount = selectedPlayers.filter((p) => !p.isUncapped).length;
-  const uncappedCount = selectedPlayers.filter((p) => p.isUncapped).length;
+  const overseasCount = selectedPlayers.filter((p) => p.isOverseas).length;
 
   const togglePlayer = (id: string) => {
     if (isLocked) return;
     if (selectedIds.includes(id)) {
       setSelectedIds(selectedIds.filter((x) => x !== id));
-    } else if (selectedIds.length < state.config.maxRetentionsAndRTM) {
+    } else {
       const candidate = eligiblePlayers.find((p) => p.id === id);
       if (!candidate) return;
-      if (candidate.isUncapped && uncappedCount >= 2) return;
-      if (!candidate.isUncapped && cappedCount >= 5) return;
+      if (candidate.isOverseas && overseasCount >= state.config.maxOverseas) {
+        return;
+      }
       setSelectedIds([...selectedIds, id]);
     }
   };
@@ -65,19 +99,18 @@ export default function RetentionPhase({
       <div className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-900/90 p-5 md:flex-row md:items-center">
         <div>
           <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-amber-400 uppercase">
-            <Shield className="h-4 w-4" /> Pre-Auction Retention Phase
+            <Shield className="h-4 w-4" /> IPL 2027 Mini Auction — Retention Phase
           </div>
           <h1 className="mt-1 text-2xl font-bold text-white">
             {myTeam
-              ? `${myTeam.franchise.name} — Retain Core Players`
+              ? `${myTeam.franchise.name} — Retained Squad`
               : 'Waiting for Managers to Lock Retentions'}
           </h1>
           <p className="mt-1 text-xs text-slate-400">
-            Unused retention slots (up to {state.config.maxRetentionsAndRTM}) become{' '}
-            <strong className="text-amber-300">RTM Cards</strong> in the live auction.
+            Official IPL 2027 retained players are pre-selected. Uncheck any player to release them and free up purse before locking.
             {myTeam && (
               <span className="ml-2 text-slate-300">
-                (Capped {cappedCount}/5 • Uncapped {uncappedCount}/2)
+                (Retained {selectedIds.length} • Overseas {overseasCount}/{state.config.maxOverseas})
               </span>
             )}
           </p>
@@ -147,13 +180,13 @@ export default function RetentionPhase({
           <div>
             <div className="text-xs text-slate-400">Purse Entering Auction</div>
             <div className="font-mono text-xl font-bold text-emerald-400">
-              {formatINR(state.config.totalPurseLakhs - totalCost)}
+              {formatINR(purseEnteringAuction)}
             </div>
           </div>
           <div>
-            <div className="text-xs text-slate-400">RTM Cards Unlocked</div>
+            <div className="text-xs text-slate-400">Retained Players</div>
             <div className="font-mono text-xl font-bold text-amber-300">
-              {rtmLeft} Cards
+              {selectedIds.length} Players
             </div>
           </div>
         </div>
@@ -181,7 +214,7 @@ export default function RetentionPhase({
                   </div>
                   <div className="mt-1 text-xs text-slate-400">
                     {p.role} • OVR {p.ratings.overall} •{' '}
-                    {p.isUncapped ? 'Uncapped (₹4 Cr)' : 'Capped Slab'}
+                    {p.isUncapped ? 'Uncapped' : 'Capped'} • ~{formatINR(perPlayerPrice)}
                   </div>
                 </div>
                 {active && <CheckCircle2 className="h-5 w-5 text-emerald-400" />}

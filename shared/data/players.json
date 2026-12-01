@@ -80,7 +80,7 @@
     "bowlingStyle": "N/A",
     "basePriceLakhs": 200,
     "set": "M1",
-    "previousTeamId": "lsg",
+    "previousTeamId": "dc",
     "stats": {
       "matches": 111,
       "runs": 3284,
@@ -336,7 +336,7 @@
     "bowlingStyle": "Left-arm fast-medium",
     "basePriceLakhs": 200,
     "set": "M2",
-    "previousTeamId": "pbks",
+    "previousTeamId": "mi",
     "stats": {
       "matches": 96,
       "wickets": 118,
@@ -406,7 +406,7 @@
     "bowlingStyle": "Right-arm fast",
     "basePriceLakhs": 200,
     "set": "M2",
-    "previousTeamId": "pbks",
+    "previousTeamId": "gt",
     "stats": {
       "matches": 80,
       "wickets": 117,
@@ -1001,7 +1001,7 @@
     "bowlingStyle": "Right-arm fast-medium",
     "basePriceLakhs": 200,
     "set": "M1",
-    "previousTeamId": "mi",
+    "previousTeamId": "pbks",
     "stats": {
       "matches": 137,
       "runs": 2525,
@@ -1201,7 +1201,7 @@
     "bowlingStyle": "Right-arm legbreak",
     "basePriceLakhs": 200,
     "set": "AL1",
-    "previousTeamId": "srh",
+    "previousTeamId": "csk",
     "stats": {
       "matches": 39,
       "runs": 939,
@@ -1281,7 +1281,7 @@
     "bowlingStyle": "Left-arm fast-medium",
     "basePriceLakhs": 200,
     "set": "AL1",
-    "previousTeamId": "rr",
+    "previousTeamId": "lsg",
     "stats": {
       "matches": 59,
       "runs": 883,
@@ -1641,7 +1641,7 @@
     "bowlingStyle": "Right-arm offbreak",
     "basePriceLakhs": 150,
     "set": "AL1",
-    "previousTeamId": "srh",
+    "previousTeamId": "gt",
     "stats": {
       "matches": 60,
       "runs": 378,
@@ -2031,7 +2031,7 @@
     "bowlingStyle": "Right-arm fast",
     "basePriceLakhs": 200,
     "set": "M2",
-    "previousTeamId": "lsg",
+    "previousTeamId": "rr",
     "stats": {
       "matches": 110,
       "wickets": 127,
@@ -2241,7 +2241,7 @@
     "bowlingStyle": "Left-arm medium-fast",
     "basePriceLakhs": 150,
     "set": "FA1",
-    "previousTeamId": "dc",
+    "previousTeamId": "srh",
     "stats": {
       "matches": 61,
       "wickets": 67,
@@ -2416,7 +2416,7 @@
     "bowlingStyle": "Left-arm fast-medium",
     "basePriceLakhs": 150,
     "set": "FA1",
-    "previousTeamId": "csk",
+    "previousTeamId": "srh",
     "stats": {
       "matches": 57,
       "wickets": 74,
@@ -2630,7 +2630,7 @@
     "bowlingStyle": "Left-arm wrist-spin",
     "basePriceLakhs": 200,
     "set": "M2",
-    "previousTeamId": "dc",
+    "previousTeamId": "lsg",
     "stats": {
       "matches": 84,
       "wickets": 87,
@@ -2700,7 +2700,7 @@
     "bowlingStyle": "Right-arm legbreak",
     "basePriceLakhs": 150,
     "set": "SP1",
-    "previousTeamId": "lsg",
+    "previousTeamId": "rr",
     "stats": {
       "matches": 66,
       "wickets": 63,
@@ -2949,7 +2949,7 @@
     "bowlingStyle": "N/A",
     "basePriceLakhs": 30,
     "set": "UBA1",
-    "previousTeamId": "pbks",
+    "previousTeamId": "dc",
     "stats": {
       "matches": 11,
       "runs": 189,
@@ -3409,7 +3409,7 @@
     "bowlingStyle": "Right-arm legbreak",
     "basePriceLakhs": 30,
     "set": "UBA1",
-    "previousTeamId": "srh",
+    "previousTeamId": "lsg",
     "stats": {
       "matches": 50,
       "runs": 577,
@@ -3444,7 +3444,7 @@
     "bowlingStyle": "Right-arm legbreak",
     "basePriceLakhs": 30,
     "set": "USP1",
-    "previousTeamId": "kkr",
+    "previousTeamId": "rcb",
     "stats": {
       "matches": 13,
       "wickets": 10,
@@ -3478,7 +3478,7 @@
     "bowlingStyle": "Right-arm medium-fast",
     "basePriceLakhs": 30,
     "set": "UAL1",
-    "previousTeamId": "mi",
+    "previousTeamId": "csk",
     "stats": {
       "matches": 3,
       "wickets": 2,
@@ -3517,7 +3517,7 @@
     "bowlingStyle": "Right-arm offbreak",
     "basePriceLakhs": 30,
     "set": "UBA2",
-    "previousTeamId": "csk",
+    "previousTeamId": "dc",
     "stats": {
       "matches": 8,
       "runs": 51,
@@ -3801,7 +3801,7 @@
     "bowlingStyle": "Right-arm offbreak",
     "basePriceLakhs": 100,
     "set": "BA2",
-    "previousTeamId": "lsg",
+    "previousTeamId": "rcb",
     "stats": {
       "matches": 90,
       "runs": 2270,
@@ -3941,7 +3941,7 @@
     "bowlingStyle": "Right-arm medium-fast",
     "basePriceLakhs": 150,
     "set": "BA1",
-    "previousTeamId": "rr",
+    "previousTeamId": "kkr",
     "stats": {
       "matches": 40,
       "runs": 555,
@@ -3976,7 +3976,7 @@
     "bowlingStyle": "Right-arm offbreak",
     "basePriceLakhs": 200,
     "set": "BA1",
-    "previousTeamId": "mi",
+    "previousTeamId": "rcb",
     "stats": {
       "matches": 66,
       "runs": 1151,
@@ -4221,7 +4221,7 @@
     "bowlingStyle": "Right-arm legbreak",
     "basePriceLakhs": 75,
     "set": "BA2",
-    "previousTeamId": "dc",
+    "previousTeamId": "csk",
     "stats": {
       "matches": 69,
       "runs": 746,
@@ -4291,7 +4291,7 @@
     "bowlingStyle": "N/A",
     "basePriceLakhs": 150,
     "set": "BA2",
-    "previousTeamId": "rcb",
+    "previousTeamId": "kkr",
     "stats": {
       "matches": 0,
       "runs": 0,
@@ -4589,7 +4589,7 @@
     "bowlingStyle": "Right-arm medium-fast",
     "basePriceLakhs": 150,
     "set": "AL2",
-    "previousTeamId": "rr",
+    "previousTeamId": "gt",
     "stats": {
       "matches": 57,
       "runs": 324,
@@ -4630,7 +4630,7 @@
     "bowlingStyle": "Right-arm fast-medium",
     "basePriceLakhs": 150,
     "set": "AL2",
-    "previousTeamId": "mi",
+    "previousTeamId": "rcb",
     "stats": {
       "matches": 33,
       "runs": 268,
@@ -4753,7 +4753,7 @@
     "bowlingStyle": "Right-arm medium-fast",
     "basePriceLakhs": 150,
     "set": "AL1",
-    "previousTeamId": "gt",
+    "previousTeamId": "pbks",
     "stats": {
       "matches": 20,
       "runs": 151,
@@ -4958,7 +4958,7 @@
     "bowlingStyle": "Right-arm medium-fast",
     "basePriceLakhs": 200,
     "set": "AL1",
-    "previousTeamId": "srh",
+    "previousTeamId": "gt",
     "stats": {
       "matches": 124,
       "runs": 280,
@@ -5239,7 +5239,7 @@
     "bowlingStyle": "Right-arm medium",
     "basePriceLakhs": 75,
     "set": "AL2",
-    "previousTeamId": "gt",
+    "previousTeamId": "rr",
     "stats": {
       "matches": 3,
       "runs": 26,
@@ -5397,7 +5397,7 @@
     "bowlingStyle": "Slow left-arm orthodox",
     "basePriceLakhs": 30,
     "set": "UBA2",
-    "previousTeamId": "csk",
+    "previousTeamId": "gt",
     "stats": {
       "matches": 0,
       "runs": 0,
@@ -5547,7 +5547,7 @@
     "bowlingStyle": "N/A",
     "basePriceLakhs": 200,
     "set": "WK1",
-    "previousTeamId": null,
+    "previousTeamId": "lsg",
     "stats": {
       "matches": 16,
       "runs": 544,
@@ -5826,7 +5826,7 @@
     "bowlingStyle": "N/A",
     "basePriceLakhs": 30,
     "set": "UWK1",
-    "previousTeamId": "rcb",
+    "previousTeamId": "gt",
     "stats": {
       "matches": 24,
       "runs": 318,
@@ -5861,7 +5861,7 @@
     "bowlingStyle": "N/A",
     "basePriceLakhs": 30,
     "set": "UWK1",
-    "previousTeamId": "mi",
+    "previousTeamId": "pbks",
     "stats": {
       "matches": 7,
       "runs": 71,
@@ -5896,7 +5896,7 @@
     "bowlingStyle": "N/A",
     "basePriceLakhs": 30,
     "set": "UWK1",
-    "previousTeamId": "dc",
+    "previousTeamId": "gt",
     "stats": {
       "matches": 5,
       "runs": 21,
@@ -6243,7 +6243,7 @@
     "bowlingStyle": "Right-arm fast-medium",
     "basePriceLakhs": 150,
     "set": "FA1",
-    "previousTeamId": "pbks",
+    "previousTeamId": "srh",
     "stats": {
       "matches": 17,
       "wickets": 18,
@@ -6452,7 +6452,7 @@
     "bowlingStyle": "Right-arm fast-medium",
     "basePriceLakhs": 100,
     "set": "FA2",
-    "previousTeamId": "mi",
+    "previousTeamId": "rcb",
     "stats": {
       "matches": 8,
       "wickets": 9,
@@ -6868,7 +6868,7 @@
     "bowlingStyle": "Right-arm fast",
     "basePriceLakhs": 30,
     "set": "UFA1",
-    "previousTeamId": "gt",
+    "previousTeamId": "kkr",
     "stats": {
       "matches": 34,
       "wickets": 33,
@@ -7148,7 +7148,7 @@
     "bowlingStyle": "Right-arm medium-fast",
     "basePriceLakhs": 30,
     "set": "UFA1",
-    "previousTeamId": "lsg",
+    "previousTeamId": "pbks",
     "stats": {
       "matches": 22,
       "wickets": 27,
@@ -7218,7 +7218,7 @@
     "bowlingStyle": "Right-arm medium-fast",
     "basePriceLakhs": 30,
     "set": "UFA1",
-    "previousTeamId": "rcb",
+    "previousTeamId": "pbks",
     "stats": {
       "matches": 26,
       "wickets": 26,
@@ -7288,7 +7288,7 @@
     "bowlingStyle": "Left-arm medium-fast",
     "basePriceLakhs": 30,
     "set": "UBA2",
-    "previousTeamId": "mi",
+    "previousTeamId": "lsg",
     "stats": {
       "matches": 6,
       "wickets": 4,
@@ -7567,7 +7567,7 @@
     "bowlingStyle": "Slow left-arm orthodox",
     "basePriceLakhs": 100,
     "set": "SP1",
-    "previousTeamId": null,
+    "previousTeamId": "csk",
     "stats": {
       "matches": 15,
       "wickets": 9,
@@ -7741,7 +7741,7 @@
     "bowlingStyle": "Slow left-arm orthodox",
     "basePriceLakhs": 100,
     "set": "AL2",
-    "previousTeamId": "srh",
+    "previousTeamId": "lsg",
     "stats": {
       "matches": 63,
       "runs": 603,
@@ -7782,7 +7782,7 @@
     "bowlingStyle": "Right-arm legbreak",
     "basePriceLakhs": 30,
     "set": "USP1",
-    "previousTeamId": "mi",
+    "previousTeamId": "csk",
     "stats": {
       "matches": 52,
       "wickets": 52,
@@ -7922,7 +7922,7 @@
     "bowlingStyle": "Slow left-arm orthodox",
     "basePriceLakhs": 30,
     "set": "USP1",
-    "previousTeamId": "lsg",
+    "previousTeamId": "rr",
     "stats": {
       "matches": 3,
       "wickets": 1,
@@ -8068,7 +8068,7 @@
     "bowlingStyle": "Slow left-arm orthodox",
     "basePriceLakhs": 30,
     "set": "UAL1",
-    "previousTeamId": null,
+    "previousTeamId": "pbks",
     "stats": {
       "matches": 0,
       "runs": 0,
@@ -8107,7 +8107,7 @@
     "bowlingStyle": "Right-arm medium-fast",
     "basePriceLakhs": 30,
     "set": "UAL1",
-    "previousTeamId": null,
+    "previousTeamId": "pbks",
     "stats": {
       "matches": 12,
       "runs": 165,
@@ -8146,7 +8146,7 @@
     "bowlingStyle": "Right-arm medium",
     "basePriceLakhs": 30,
     "set": "UBA1",
-    "previousTeamId": null,
+    "previousTeamId": "srh",
     "stats": {
       "matches": 0,
       "runs": 0,
@@ -8212,7 +8212,7 @@
     "bowlingStyle": "Left-arm fast-medium",
     "basePriceLakhs": 30,
     "set": "UFA1",
-    "previousTeamId": null,
+    "previousTeamId": "mi",
     "stats": {
       "matches": 22,
       "wickets": 17,
@@ -8247,7 +8247,7 @@
     "bowlingStyle": "Left-arm fast-medium",
     "basePriceLakhs": 30,
     "set": "UFA1",
-    "previousTeamId": null,
+    "previousTeamId": "csk",
     "stats": {
       "matches": 0,
       "wickets": 0,
@@ -9363,7 +9363,7 @@
     "bowlingStyle": "Left-arm medium-fast",
     "basePriceLakhs": 30,
     "set": "UFA1",
-    "previousTeamId": "srh",
+    "previousTeamId": "lsg",
     "stats": {
       "matches": 0,
       "wickets": 0,
@@ -9397,7 +9397,7 @@
     "bowlingStyle": "Right-arm fast-medium",
     "basePriceLakhs": 30,
     "set": "UBA2",
-    "previousTeamId": "kkr",
+    "previousTeamId": "srh",
     "stats": {
       "matches": 0,
       "wickets": 0,
@@ -9897,7 +9897,7 @@
     "bowlingStyle": "Left-arm fast-medium",
     "basePriceLakhs": 75,
     "set": "FA2",
-    "previousTeamId": null,
+    "previousTeamId": "pbks",
     "stats": {
       "matches": 0,
       "wickets": 0,
@@ -9931,7 +9931,7 @@
     "bowlingStyle": "Right-arm fast-medium",
     "basePriceLakhs": 75,
     "set": "FA2",
-    "previousTeamId": null,
+    "previousTeamId": "pbks",
     "stats": {
       "matches": 0,
       "wickets": 0,
@@ -9965,7 +9965,7 @@
     "bowlingStyle": "Right-arm fast-medium",
     "basePriceLakhs": 75,
     "set": "FA2",
-    "previousTeamId": null,
+    "previousTeamId": "rcb",
     "stats": {
       "matches": 0,
       "wickets": 0,
@@ -10665,7 +10665,7 @@
     "bowlingStyle": "Slow left-arm orthodox",
     "basePriceLakhs": 30,
     "set": "UBA2",
-    "previousTeamId": "dc",
+    "previousTeamId": "rcb",
     "stats": {
       "matches": 0,
       "wickets": 0,
@@ -10699,7 +10699,7 @@
     "bowlingStyle": "Right-arm fast-medium",
     "basePriceLakhs": 30,
     "set": "UFA1",
-    "previousTeamId": null,
+    "previousTeamId": "rcb",
     "stats": {
       "matches": 25,
       "wickets": 29,
@@ -10826,6 +10826,1508 @@
       "batting": 28,
       "bowling": 83,
       "fielding": 78
+    }
+  },
+  {
+    "id": "p302",
+    "name": "Kartik Sharma",
+    "country": "India",
+    "isOverseas": false,
+    "isUncapped": true,
+    "role": "WK",
+    "playingRole": "MIDDLE_ORDER",
+    "battingStyle": "Right-hand bat",
+    "bowlingStyle": "None",
+    "basePriceLakhs": 30,
+    "set": "UWK1",
+    "previousTeamId": "csk",
+    "stats": {
+      "matches": 8,
+      "runs": 185,
+      "strikeRate": 138.5,
+      "listA": {
+        "matches": 26,
+        "runs": 780,
+        "average": 34.5
+      },
+      "fc": {
+        "matches": 20,
+        "runs": 960,
+        "average": 33.2
+      }
+    },
+    "ratings": {
+      "overall": 76,
+      "batting": 77,
+      "bowling": 18,
+      "fielding": 80
+    }
+  },
+  {
+    "id": "p303",
+    "name": "Ramakrishna Ghosh",
+    "country": "India",
+    "isOverseas": false,
+    "isUncapped": true,
+    "role": "AR",
+    "playingRole": "PACE_AR",
+    "battingStyle": "Right-hand bat",
+    "bowlingStyle": "Right-arm medium",
+    "basePriceLakhs": 30,
+    "set": "UAL1",
+    "previousTeamId": "csk",
+    "stats": {
+      "matches": 8,
+      "runs": 420,
+      "strikeRate": 141,
+      "wickets": 22,
+      "economy": 8.4,
+      "listA": {
+        "matches": 26,
+        "runs": 780,
+        "average": 34.5
+      },
+      "fc": {
+        "matches": 20,
+        "runs": 960,
+        "average": 33.2
+      }
+    },
+    "ratings": {
+      "overall": 75,
+      "batting": 73,
+      "bowling": 72,
+      "fielding": 80
+    }
+  },
+  {
+    "id": "p304",
+    "name": "Jamie Overton",
+    "country": "England",
+    "isOverseas": true,
+    "isUncapped": false,
+    "role": "AR",
+    "playingRole": "PACE_AR",
+    "battingStyle": "Right-hand bat",
+    "bowlingStyle": "Right-arm fast",
+    "basePriceLakhs": 75,
+    "set": "AL2",
+    "previousTeamId": "csk",
+    "stats": {
+      "matches": 28,
+      "runs": 420,
+      "strikeRate": 141,
+      "wickets": 22,
+      "economy": 8.4,
+      "listA": {
+        "matches": 26,
+        "runs": 780,
+        "average": 34.5
+      },
+      "fc": {
+        "matches": 20,
+        "runs": 960,
+        "average": 33.2
+      }
+    },
+    "ratings": {
+      "overall": 81,
+      "batting": 79,
+      "bowling": 78,
+      "fielding": 80
+    }
+  },
+  {
+    "id": "p305",
+    "name": "Jack Edwards",
+    "country": "Australia",
+    "isOverseas": true,
+    "isUncapped": false,
+    "role": "AR",
+    "playingRole": "PACE_AR",
+    "battingStyle": "Right-hand bat",
+    "bowlingStyle": "Right-arm medium",
+    "basePriceLakhs": 75,
+    "set": "AL2",
+    "previousTeamId": "csk",
+    "stats": {
+      "matches": 28,
+      "runs": 420,
+      "strikeRate": 141,
+      "wickets": 22,
+      "economy": 8.4,
+      "listA": {
+        "matches": 26,
+        "runs": 780,
+        "average": 34.5
+      },
+      "fc": {
+        "matches": 20,
+        "runs": 960,
+        "average": 33.2
+      }
+    },
+    "ratings": {
+      "overall": 79,
+      "batting": 77,
+      "bowling": 76,
+      "fielding": 80
+    }
+  },
+  {
+    "id": "p306",
+    "name": "Raghu Sharma",
+    "country": "India",
+    "isOverseas": false,
+    "isUncapped": true,
+    "role": "BOWL",
+    "playingRole": "SPIN_BOWL",
+    "battingStyle": "Right-hand bat",
+    "bowlingStyle": "Right-arm legbreak",
+    "basePriceLakhs": 30,
+    "set": "USP1",
+    "previousTeamId": "mi",
+    "stats": {
+      "matches": 8,
+      "wickets": 9,
+      "economy": 8.25,
+      "listA": {
+        "matches": 24,
+        "wickets": 34,
+        "economy": 4.9
+      },
+      "fc": {
+        "matches": 18,
+        "wickets": 56,
+        "economy": 3.1
+      }
+    },
+    "ratings": {
+      "overall": 75,
+      "batting": 28,
+      "bowling": 76,
+      "fielding": 80
+    }
+  },
+  {
+    "id": "p307",
+    "name": "Raj Angad Bawa",
+    "country": "India",
+    "isOverseas": false,
+    "isUncapped": true,
+    "role": "AR",
+    "playingRole": "PACE_AR",
+    "battingStyle": "Left-hand bat",
+    "bowlingStyle": "Right-arm medium",
+    "basePriceLakhs": 30,
+    "set": "UAL1",
+    "previousTeamId": "mi",
+    "stats": {
+      "matches": 8,
+      "runs": 420,
+      "strikeRate": 141,
+      "wickets": 22,
+      "economy": 8.4,
+      "listA": {
+        "matches": 26,
+        "runs": 780,
+        "average": 34.5
+      },
+      "fc": {
+        "matches": 20,
+        "runs": 960,
+        "average": 33.2
+      }
+    },
+    "ratings": {
+      "overall": 76,
+      "batting": 74,
+      "bowling": 73,
+      "fielding": 80
+    }
+  },
+  {
+    "id": "p308",
+    "name": "Corbin Bosch",
+    "country": "South Africa",
+    "isOverseas": true,
+    "isUncapped": false,
+    "role": "AR",
+    "playingRole": "PACE_AR",
+    "battingStyle": "Right-hand bat",
+    "bowlingStyle": "Right-arm fast",
+    "basePriceLakhs": 75,
+    "set": "AL2",
+    "previousTeamId": "mi",
+    "stats": {
+      "matches": 28,
+      "runs": 420,
+      "strikeRate": 141,
+      "wickets": 22,
+      "economy": 8.4,
+      "listA": {
+        "matches": 26,
+        "runs": 780,
+        "average": 34.5
+      },
+      "fc": {
+        "matches": 20,
+        "runs": 960,
+        "average": 33.2
+      }
+    },
+    "ratings": {
+      "overall": 80,
+      "batting": 78,
+      "bowling": 77,
+      "fielding": 80
+    }
+  },
+  {
+    "id": "p309",
+    "name": "Jordan Cox",
+    "country": "England",
+    "isOverseas": true,
+    "isUncapped": false,
+    "role": "WK",
+    "playingRole": "TOP_ORDER",
+    "battingStyle": "Right-hand bat",
+    "bowlingStyle": "None",
+    "basePriceLakhs": 75,
+    "set": "WK2",
+    "previousTeamId": "rcb",
+    "stats": {
+      "matches": 28,
+      "runs": 640,
+      "strikeRate": 138.5,
+      "listA": {
+        "matches": 26,
+        "runs": 780,
+        "average": 34.5
+      },
+      "fc": {
+        "matches": 20,
+        "runs": 960,
+        "average": 33.2
+      }
+    },
+    "ratings": {
+      "overall": 80,
+      "batting": 81,
+      "bowling": 18,
+      "fielding": 80
+    }
+  },
+  {
+    "id": "p310",
+    "name": "Abhinandan Singh",
+    "country": "India",
+    "isOverseas": false,
+    "isUncapped": true,
+    "role": "BOWL",
+    "playingRole": "PACE_BOWL",
+    "battingStyle": "Right-hand bat",
+    "bowlingStyle": "Right-arm fast",
+    "basePriceLakhs": 30,
+    "set": "UFA1",
+    "previousTeamId": "rcb",
+    "stats": {
+      "matches": 8,
+      "wickets": 9,
+      "economy": 8.25,
+      "listA": {
+        "matches": 24,
+        "wickets": 34,
+        "economy": 4.9
+      },
+      "fc": {
+        "matches": 18,
+        "wickets": 56,
+        "economy": 3.1
+      }
+    },
+    "ratings": {
+      "overall": 75,
+      "batting": 28,
+      "bowling": 76,
+      "fielding": 80
+    }
+  },
+  {
+    "id": "p311",
+    "name": "Kanishk Chouhan",
+    "country": "India",
+    "isOverseas": false,
+    "isUncapped": true,
+    "role": "AR",
+    "playingRole": "SPIN_AR",
+    "battingStyle": "Right-hand bat",
+    "bowlingStyle": "Right-arm offbreak",
+    "basePriceLakhs": 30,
+    "set": "UAL1",
+    "previousTeamId": "rcb",
+    "stats": {
+      "matches": 8,
+      "runs": 420,
+      "strikeRate": 141,
+      "wickets": 22,
+      "economy": 8.4,
+      "listA": {
+        "matches": 26,
+        "runs": 780,
+        "average": 34.5
+      },
+      "fc": {
+        "matches": 20,
+        "runs": 960,
+        "average": 33.2
+      }
+    },
+    "ratings": {
+      "overall": 75,
+      "batting": 73,
+      "bowling": 72,
+      "fielding": 80
+    }
+  },
+  {
+    "id": "p312",
+    "name": "Ramandeep Singh",
+    "country": "India",
+    "isOverseas": false,
+    "isUncapped": false,
+    "role": "AR",
+    "playingRole": "FINISHER",
+    "battingStyle": "Right-hand bat",
+    "bowlingStyle": "Right-arm medium",
+    "basePriceLakhs": 150,
+    "set": "AL1",
+    "previousTeamId": "kkr",
+    "stats": {
+      "matches": 28,
+      "runs": 420,
+      "strikeRate": 141,
+      "wickets": 22,
+      "economy": 8.4,
+      "listA": {
+        "matches": 26,
+        "runs": 780,
+        "average": 34.5
+      },
+      "fc": {
+        "matches": 20,
+        "runs": 960,
+        "average": 33.2
+      }
+    },
+    "ratings": {
+      "overall": 82,
+      "batting": 80,
+      "bowling": 79,
+      "fielding": 80
+    }
+  },
+  {
+    "id": "p313",
+    "name": "Tim Seifert",
+    "country": "New Zealand",
+    "isOverseas": true,
+    "isUncapped": false,
+    "role": "WK",
+    "playingRole": "OPENER",
+    "battingStyle": "Right-hand bat",
+    "bowlingStyle": "None",
+    "basePriceLakhs": 75,
+    "set": "WK2",
+    "previousTeamId": "kkr",
+    "stats": {
+      "matches": 28,
+      "runs": 640,
+      "strikeRate": 138.5,
+      "listA": {
+        "matches": 26,
+        "runs": 780,
+        "average": 34.5
+      },
+      "fc": {
+        "matches": 20,
+        "runs": 960,
+        "average": 33.2
+      }
+    },
+    "ratings": {
+      "overall": 81,
+      "batting": 82,
+      "bowling": 18,
+      "fielding": 80
+    }
+  },
+  {
+    "id": "p314",
+    "name": "Prashant Solanki",
+    "country": "India",
+    "isOverseas": false,
+    "isUncapped": true,
+    "role": "BOWL",
+    "playingRole": "SPIN_BOWL",
+    "battingStyle": "Right-hand bat",
+    "bowlingStyle": "Right-arm legbreak",
+    "basePriceLakhs": 30,
+    "set": "USP1",
+    "previousTeamId": "kkr",
+    "stats": {
+      "matches": 8,
+      "wickets": 9,
+      "economy": 8.25,
+      "listA": {
+        "matches": 24,
+        "wickets": 34,
+        "economy": 4.9
+      },
+      "fc": {
+        "matches": 18,
+        "wickets": 56,
+        "economy": 3.1
+      }
+    },
+    "ratings": {
+      "overall": 75,
+      "batting": 28,
+      "bowling": 76,
+      "fielding": 80
+    }
+  },
+  {
+    "id": "p315",
+    "name": "Sarthak Ranjan",
+    "country": "India",
+    "isOverseas": false,
+    "isUncapped": true,
+    "role": "BAT",
+    "playingRole": "TOP_ORDER",
+    "battingStyle": "Right-hand bat",
+    "bowlingStyle": "None",
+    "basePriceLakhs": 30,
+    "set": "UBA2",
+    "previousTeamId": "kkr",
+    "stats": {
+      "matches": 8,
+      "runs": 185,
+      "strikeRate": 138.5,
+      "listA": {
+        "matches": 26,
+        "runs": 780,
+        "average": 34.5
+      },
+      "fc": {
+        "matches": 20,
+        "runs": 960,
+        "average": 33.2
+      }
+    },
+    "ratings": {
+      "overall": 74,
+      "batting": 75,
+      "bowling": 18,
+      "fielding": 80
+    }
+  },
+  {
+    "id": "p316",
+    "name": "Saurabh Dubey",
+    "country": "India",
+    "isOverseas": false,
+    "isUncapped": true,
+    "role": "BOWL",
+    "playingRole": "PACE_BOWL",
+    "battingStyle": "Left-hand bat",
+    "bowlingStyle": "Left-arm medium",
+    "basePriceLakhs": 30,
+    "set": "UFA1",
+    "previousTeamId": "kkr",
+    "stats": {
+      "matches": 8,
+      "wickets": 9,
+      "economy": 8.25,
+      "listA": {
+        "matches": 24,
+        "wickets": 34,
+        "economy": 4.9
+      },
+      "fc": {
+        "matches": 18,
+        "wickets": 56,
+        "economy": 3.1
+      }
+    },
+    "ratings": {
+      "overall": 75,
+      "batting": 28,
+      "bowling": 76,
+      "fielding": 80
+    }
+  },
+  {
+    "id": "p317",
+    "name": "Brydon Carse",
+    "country": "England",
+    "isOverseas": true,
+    "isUncapped": false,
+    "role": "AR",
+    "playingRole": "PACE_AR",
+    "battingStyle": "Right-hand bat",
+    "bowlingStyle": "Right-arm fast",
+    "basePriceLakhs": 150,
+    "set": "AL1",
+    "previousTeamId": "srh",
+    "stats": {
+      "matches": 28,
+      "runs": 420,
+      "strikeRate": 141,
+      "wickets": 22,
+      "economy": 8.4,
+      "listA": {
+        "matches": 26,
+        "runs": 780,
+        "average": 34.5
+      },
+      "fc": {
+        "matches": 20,
+        "runs": 960,
+        "average": 33.2
+      }
+    },
+    "ratings": {
+      "overall": 83,
+      "batting": 81,
+      "bowling": 80,
+      "fielding": 80
+    }
+  },
+  {
+    "id": "p318",
+    "name": "Salil Arora",
+    "country": "India",
+    "isOverseas": false,
+    "isUncapped": true,
+    "role": "WK",
+    "playingRole": "MIDDLE_ORDER",
+    "battingStyle": "Right-hand bat",
+    "bowlingStyle": "None",
+    "basePriceLakhs": 30,
+    "set": "UWK1",
+    "previousTeamId": "srh",
+    "stats": {
+      "matches": 8,
+      "runs": 185,
+      "strikeRate": 138.5,
+      "listA": {
+        "matches": 26,
+        "runs": 780,
+        "average": 34.5
+      },
+      "fc": {
+        "matches": 20,
+        "runs": 960,
+        "average": 33.2
+      }
+    },
+    "ratings": {
+      "overall": 74,
+      "batting": 75,
+      "bowling": 18,
+      "fielding": 80
+    }
+  },
+  {
+    "id": "p319",
+    "name": "Harsh Dubey",
+    "country": "India",
+    "isOverseas": false,
+    "isUncapped": true,
+    "role": "AR",
+    "playingRole": "SPIN_AR",
+    "battingStyle": "Left-hand bat",
+    "bowlingStyle": "Slow left-arm orthodox",
+    "basePriceLakhs": 30,
+    "set": "UAL1",
+    "previousTeamId": "srh",
+    "stats": {
+      "matches": 8,
+      "runs": 420,
+      "strikeRate": 141,
+      "wickets": 22,
+      "economy": 8.4,
+      "listA": {
+        "matches": 26,
+        "runs": 780,
+        "average": 34.5
+      },
+      "fc": {
+        "matches": 20,
+        "runs": 960,
+        "average": 33.2
+      }
+    },
+    "ratings": {
+      "overall": 77,
+      "batting": 75,
+      "bowling": 74,
+      "fielding": 80
+    }
+  },
+  {
+    "id": "p320",
+    "name": "Smaran Ravichandran",
+    "country": "India",
+    "isOverseas": false,
+    "isUncapped": true,
+    "role": "BAT",
+    "playingRole": "MIDDLE_ORDER",
+    "battingStyle": "Left-hand bat",
+    "bowlingStyle": "None",
+    "basePriceLakhs": 30,
+    "set": "UBA1",
+    "previousTeamId": "srh",
+    "stats": {
+      "matches": 8,
+      "runs": 185,
+      "strikeRate": 138.5,
+      "listA": {
+        "matches": 26,
+        "runs": 780,
+        "average": 34.5
+      },
+      "fc": {
+        "matches": 20,
+        "runs": 960,
+        "average": 33.2
+      }
+    },
+    "ratings": {
+      "overall": 76,
+      "batting": 77,
+      "bowling": 18,
+      "fielding": 80
+    }
+  },
+  {
+    "id": "p321",
+    "name": "Praful Hinge",
+    "country": "India",
+    "isOverseas": false,
+    "isUncapped": true,
+    "role": "BOWL",
+    "playingRole": "PACE_BOWL",
+    "battingStyle": "Right-hand bat",
+    "bowlingStyle": "Right-arm fast",
+    "basePriceLakhs": 30,
+    "set": "UBA2",
+    "previousTeamId": "srh",
+    "stats": {
+      "matches": 8,
+      "wickets": 9,
+      "economy": 8.25,
+      "listA": {
+        "matches": 24,
+        "wickets": 34,
+        "economy": 4.9
+      },
+      "fc": {
+        "matches": 18,
+        "wickets": 56,
+        "economy": 3.1
+      }
+    },
+    "ratings": {
+      "overall": 74,
+      "batting": 28,
+      "bowling": 75,
+      "fielding": 80
+    }
+  },
+  {
+    "id": "p322",
+    "name": "Shivang Kumar",
+    "country": "India",
+    "isOverseas": false,
+    "isUncapped": true,
+    "role": "AR",
+    "playingRole": "SPIN_AR",
+    "battingStyle": "Left-hand bat",
+    "bowlingStyle": "Slow left-arm orthodox",
+    "basePriceLakhs": 30,
+    "set": "UBA2",
+    "previousTeamId": "srh",
+    "stats": {
+      "matches": 8,
+      "runs": 420,
+      "strikeRate": 141,
+      "wickets": 22,
+      "economy": 8.4,
+      "listA": {
+        "matches": 26,
+        "runs": 780,
+        "average": 34.5
+      },
+      "fc": {
+        "matches": 20,
+        "runs": 960,
+        "average": 33.2
+      }
+    },
+    "ratings": {
+      "overall": 74,
+      "batting": 72,
+      "bowling": 71,
+      "fielding": 80
+    }
+  },
+  {
+    "id": "p323",
+    "name": "Krains Fuletra",
+    "country": "India",
+    "isOverseas": false,
+    "isUncapped": true,
+    "role": "BOWL",
+    "playingRole": "SPIN_BOWL",
+    "battingStyle": "Left-hand bat",
+    "bowlingStyle": "Left-arm wrist spin",
+    "basePriceLakhs": 30,
+    "set": "UBA2",
+    "previousTeamId": "srh",
+    "stats": {
+      "matches": 8,
+      "wickets": 9,
+      "economy": 8.25,
+      "listA": {
+        "matches": 24,
+        "wickets": 34,
+        "economy": 4.9
+      },
+      "fc": {
+        "matches": 18,
+        "wickets": 56,
+        "economy": 3.1
+      }
+    },
+    "ratings": {
+      "overall": 74,
+      "batting": 28,
+      "bowling": 75,
+      "fielding": 80
+    }
+  },
+  {
+    "id": "p324",
+    "name": "Eshan Malinga",
+    "country": "Sri Lanka",
+    "isOverseas": true,
+    "isUncapped": false,
+    "role": "BOWL",
+    "playingRole": "PACE_BOWL",
+    "battingStyle": "Right-hand bat",
+    "bowlingStyle": "Right-arm fast",
+    "basePriceLakhs": 75,
+    "set": "FA2",
+    "previousTeamId": "srh",
+    "stats": {
+      "matches": 28,
+      "wickets": 31,
+      "economy": 8.25,
+      "listA": {
+        "matches": 24,
+        "wickets": 34,
+        "economy": 4.9
+      },
+      "fc": {
+        "matches": 18,
+        "wickets": 56,
+        "economy": 3.1
+      }
+    },
+    "ratings": {
+      "overall": 79,
+      "batting": 28,
+      "bowling": 80,
+      "fielding": 80
+    }
+  },
+  {
+    "id": "p325",
+    "name": "Auqib Dar",
+    "country": "India",
+    "isOverseas": false,
+    "isUncapped": true,
+    "role": "AR",
+    "playingRole": "PACE_AR",
+    "battingStyle": "Right-hand bat",
+    "bowlingStyle": "Right-arm fast",
+    "basePriceLakhs": 30,
+    "set": "UAL1",
+    "previousTeamId": "dc",
+    "stats": {
+      "matches": 8,
+      "runs": 420,
+      "strikeRate": 141,
+      "wickets": 22,
+      "economy": 8.4,
+      "listA": {
+        "matches": 26,
+        "runs": 780,
+        "average": 34.5
+      },
+      "fc": {
+        "matches": 20,
+        "runs": 960,
+        "average": 33.2
+      }
+    },
+    "ratings": {
+      "overall": 76,
+      "batting": 74,
+      "bowling": 73,
+      "fielding": 80
+    }
+  },
+  {
+    "id": "p326",
+    "name": "Kyle Jamieson",
+    "country": "New Zealand",
+    "isOverseas": true,
+    "isUncapped": false,
+    "role": "BOWL",
+    "playingRole": "PACE_BOWL",
+    "battingStyle": "Right-hand bat",
+    "bowlingStyle": "Right-arm fast",
+    "basePriceLakhs": 150,
+    "set": "FA2",
+    "previousTeamId": "dc",
+    "stats": {
+      "matches": 28,
+      "wickets": 31,
+      "economy": 8.25,
+      "listA": {
+        "matches": 24,
+        "wickets": 34,
+        "economy": 4.9
+      },
+      "fc": {
+        "matches": 18,
+        "wickets": 56,
+        "economy": 3.1
+      }
+    },
+    "ratings": {
+      "overall": 82,
+      "batting": 28,
+      "bowling": 83,
+      "fielding": 80
+    }
+  },
+  {
+    "id": "p327",
+    "name": "Madhav Tiwari",
+    "country": "India",
+    "isOverseas": false,
+    "isUncapped": true,
+    "role": "AR",
+    "playingRole": "PACE_AR",
+    "battingStyle": "Right-hand bat",
+    "bowlingStyle": "Right-arm medium",
+    "basePriceLakhs": 30,
+    "set": "UBA2",
+    "previousTeamId": "dc",
+    "stats": {
+      "matches": 8,
+      "runs": 420,
+      "strikeRate": 141,
+      "wickets": 22,
+      "economy": 8.4,
+      "listA": {
+        "matches": 26,
+        "runs": 780,
+        "average": 34.5
+      },
+      "fc": {
+        "matches": 20,
+        "runs": 960,
+        "average": 33.2
+      }
+    },
+    "ratings": {
+      "overall": 74,
+      "batting": 72,
+      "bowling": 71,
+      "fielding": 80
+    }
+  },
+  {
+    "id": "p328",
+    "name": "Tripurana Vijay",
+    "country": "India",
+    "isOverseas": false,
+    "isUncapped": true,
+    "role": "AR",
+    "playingRole": "SPIN_AR",
+    "battingStyle": "Right-hand bat",
+    "bowlingStyle": "Right-arm offbreak",
+    "basePriceLakhs": 30,
+    "set": "UBA2",
+    "previousTeamId": "dc",
+    "stats": {
+      "matches": 8,
+      "runs": 420,
+      "strikeRate": 141,
+      "wickets": 22,
+      "economy": 8.4,
+      "listA": {
+        "matches": 26,
+        "runs": 780,
+        "average": 34.5
+      },
+      "fc": {
+        "matches": 20,
+        "runs": 960,
+        "average": 33.2
+      }
+    },
+    "ratings": {
+      "overall": 74,
+      "batting": 72,
+      "bowling": 71,
+      "fielding": 80
+    }
+  },
+  {
+    "id": "p329",
+    "name": "Zeeshan Ansari",
+    "country": "India",
+    "isOverseas": false,
+    "isUncapped": true,
+    "role": "BOWL",
+    "playingRole": "SPIN_BOWL",
+    "battingStyle": "Right-hand bat",
+    "bowlingStyle": "Right-arm legbreak",
+    "basePriceLakhs": 30,
+    "set": "USP1",
+    "previousTeamId": "dc",
+    "stats": {
+      "matches": 8,
+      "wickets": 9,
+      "economy": 8.25,
+      "listA": {
+        "matches": 24,
+        "wickets": 34,
+        "economy": 4.9
+      },
+      "fc": {
+        "matches": 18,
+        "wickets": 56,
+        "economy": 3.1
+      }
+    },
+    "ratings": {
+      "overall": 77,
+      "batting": 28,
+      "bowling": 78,
+      "fielding": 80
+    }
+  },
+  {
+    "id": "p330",
+    "name": "Cooper Connolly",
+    "country": "Australia",
+    "isOverseas": true,
+    "isUncapped": false,
+    "role": "AR",
+    "playingRole": "SPIN_AR",
+    "battingStyle": "Left-hand bat",
+    "bowlingStyle": "Slow left-arm orthodox",
+    "basePriceLakhs": 75,
+    "set": "AL2",
+    "previousTeamId": "pbks",
+    "stats": {
+      "matches": 28,
+      "runs": 420,
+      "strikeRate": 141,
+      "wickets": 22,
+      "economy": 8.4,
+      "listA": {
+        "matches": 26,
+        "runs": 780,
+        "average": 34.5
+      },
+      "fc": {
+        "matches": 20,
+        "runs": 960,
+        "average": 33.2
+      }
+    },
+    "ratings": {
+      "overall": 80,
+      "batting": 78,
+      "bowling": 77,
+      "fielding": 80
+    }
+  },
+  {
+    "id": "p331",
+    "name": "Harnoor Pannu",
+    "country": "India",
+    "isOverseas": false,
+    "isUncapped": true,
+    "role": "BAT",
+    "playingRole": "OPENER",
+    "battingStyle": "Left-hand bat",
+    "bowlingStyle": "None",
+    "basePriceLakhs": 30,
+    "set": "UBA2",
+    "previousTeamId": "pbks",
+    "stats": {
+      "matches": 8,
+      "runs": 185,
+      "strikeRate": 138.5,
+      "listA": {
+        "matches": 26,
+        "runs": 780,
+        "average": 34.5
+      },
+      "fc": {
+        "matches": 20,
+        "runs": 960,
+        "average": 33.2
+      }
+    },
+    "ratings": {
+      "overall": 75,
+      "batting": 76,
+      "bowling": 18,
+      "fielding": 80
+    }
+  },
+  {
+    "id": "p332",
+    "name": "Ashok Sharma",
+    "country": "India",
+    "isOverseas": false,
+    "isUncapped": true,
+    "role": "BOWL",
+    "playingRole": "PACE_BOWL",
+    "battingStyle": "Right-hand bat",
+    "bowlingStyle": "Right-arm fast",
+    "basePriceLakhs": 30,
+    "set": "UFA1",
+    "previousTeamId": "gt",
+    "stats": {
+      "matches": 8,
+      "wickets": 9,
+      "economy": 8.25,
+      "listA": {
+        "matches": 24,
+        "wickets": 34,
+        "economy": 4.9
+      },
+      "fc": {
+        "matches": 18,
+        "wickets": 56,
+        "economy": 3.1
+      }
+    },
+    "ratings": {
+      "overall": 75,
+      "batting": 28,
+      "bowling": 76,
+      "fielding": 80
+    }
+  },
+  {
+    "id": "p333",
+    "name": "Glenn Phillips",
+    "country": "New Zealand",
+    "isOverseas": true,
+    "isUncapped": false,
+    "role": "AR",
+    "playingRole": "FINISHER",
+    "battingStyle": "Right-hand bat",
+    "bowlingStyle": "Right-arm offbreak",
+    "basePriceLakhs": 150,
+    "set": "AL1",
+    "previousTeamId": "gt",
+    "stats": {
+      "matches": 28,
+      "runs": 420,
+      "strikeRate": 141,
+      "wickets": 22,
+      "economy": 8.4,
+      "listA": {
+        "matches": 26,
+        "runs": 780,
+        "average": 34.5
+      },
+      "fc": {
+        "matches": 20,
+        "runs": 960,
+        "average": 33.2
+      }
+    },
+    "ratings": {
+      "overall": 85,
+      "batting": 83,
+      "bowling": 82,
+      "fielding": 80
+    }
+  },
+  {
+    "id": "p334",
+    "name": "Gurnoor Singh Brar",
+    "country": "India",
+    "isOverseas": false,
+    "isUncapped": true,
+    "role": "BOWL",
+    "playingRole": "PACE_BOWL",
+    "battingStyle": "Left-hand bat",
+    "bowlingStyle": "Right-arm fast",
+    "basePriceLakhs": 30,
+    "set": "UFA1",
+    "previousTeamId": "gt",
+    "stats": {
+      "matches": 8,
+      "wickets": 9,
+      "economy": 8.25,
+      "listA": {
+        "matches": 24,
+        "wickets": 34,
+        "economy": 4.9
+      },
+      "fc": {
+        "matches": 18,
+        "wickets": 56,
+        "economy": 3.1
+      }
+    },
+    "ratings": {
+      "overall": 75,
+      "batting": 28,
+      "bowling": 76,
+      "fielding": 80
+    }
+  },
+  {
+    "id": "p335",
+    "name": "Prince Yadav",
+    "country": "India",
+    "isOverseas": false,
+    "isUncapped": true,
+    "role": "BOWL",
+    "playingRole": "PACE_BOWL",
+    "battingStyle": "Right-hand bat",
+    "bowlingStyle": "Right-arm fast",
+    "basePriceLakhs": 30,
+    "set": "UFA1",
+    "previousTeamId": "lsg",
+    "stats": {
+      "matches": 8,
+      "wickets": 9,
+      "economy": 8.25,
+      "listA": {
+        "matches": 24,
+        "wickets": 34,
+        "economy": 4.9
+      },
+      "fc": {
+        "matches": 18,
+        "wickets": 56,
+        "economy": 3.1
+      }
+    },
+    "ratings": {
+      "overall": 76,
+      "batting": 28,
+      "bowling": 77,
+      "fielding": 80
+    }
+  },
+  {
+    "id": "p336",
+    "name": "Akshat Raghuvanshi",
+    "country": "India",
+    "isOverseas": false,
+    "isUncapped": true,
+    "role": "BAT",
+    "playingRole": "TOP_ORDER",
+    "battingStyle": "Right-hand bat",
+    "bowlingStyle": "None",
+    "basePriceLakhs": 30,
+    "set": "UBA2",
+    "previousTeamId": "lsg",
+    "stats": {
+      "matches": 8,
+      "runs": 185,
+      "strikeRate": 138.5,
+      "listA": {
+        "matches": 26,
+        "runs": 780,
+        "average": 34.5
+      },
+      "fc": {
+        "matches": 20,
+        "runs": 960,
+        "average": 33.2
+      }
+    },
+    "ratings": {
+      "overall": 74,
+      "batting": 75,
+      "bowling": 18,
+      "fielding": 80
+    }
+  },
+  {
+    "id": "p337",
+    "name": "Arshin Kulkarni",
+    "country": "India",
+    "isOverseas": false,
+    "isUncapped": true,
+    "role": "AR",
+    "playingRole": "PACE_AR",
+    "battingStyle": "Right-hand bat",
+    "bowlingStyle": "Right-arm medium",
+    "basePriceLakhs": 30,
+    "set": "UAL1",
+    "previousTeamId": "lsg",
+    "stats": {
+      "matches": 8,
+      "runs": 420,
+      "strikeRate": 141,
+      "wickets": 22,
+      "economy": 8.4,
+      "listA": {
+        "matches": 26,
+        "runs": 780,
+        "average": 34.5
+      },
+      "fc": {
+        "matches": 20,
+        "runs": 960,
+        "average": 33.2
+      }
+    },
+    "ratings": {
+      "overall": 76,
+      "batting": 74,
+      "bowling": 73,
+      "fielding": 80
+    }
+  },
+  {
+    "id": "p338",
+    "name": "Mukul Choudhary",
+    "country": "India",
+    "isOverseas": false,
+    "isUncapped": true,
+    "role": "WK",
+    "playingRole": "MIDDLE_ORDER",
+    "battingStyle": "Right-hand bat",
+    "bowlingStyle": "None",
+    "basePriceLakhs": 30,
+    "set": "UBA2",
+    "previousTeamId": "lsg",
+    "stats": {
+      "matches": 8,
+      "runs": 185,
+      "strikeRate": 138.5,
+      "listA": {
+        "matches": 26,
+        "runs": 780,
+        "average": 34.5
+      },
+      "fc": {
+        "matches": 20,
+        "runs": 960,
+        "average": 33.2
+      }
+    },
+    "ratings": {
+      "overall": 74,
+      "batting": 75,
+      "bowling": 18,
+      "fielding": 80
+    }
+  },
+  {
+    "id": "p339",
+    "name": "Aman Rao Perala",
+    "country": "India",
+    "isOverseas": false,
+    "isUncapped": true,
+    "role": "BAT",
+    "playingRole": "OPENER",
+    "battingStyle": "Right-hand bat",
+    "bowlingStyle": "None",
+    "basePriceLakhs": 30,
+    "set": "UBA2",
+    "previousTeamId": "rr",
+    "stats": {
+      "matches": 8,
+      "runs": 185,
+      "strikeRate": 138.5,
+      "listA": {
+        "matches": 26,
+        "runs": 780,
+        "average": 34.5
+      },
+      "fc": {
+        "matches": 20,
+        "runs": 960,
+        "average": 33.2
+      }
+    },
+    "ratings": {
+      "overall": 74,
+      "batting": 75,
+      "bowling": 18,
+      "fielding": 80
+    }
+  },
+  {
+    "id": "p340",
+    "name": "Brijesh Sharma",
+    "country": "India",
+    "isOverseas": false,
+    "isUncapped": true,
+    "role": "BOWL",
+    "playingRole": "PACE_BOWL",
+    "battingStyle": "Right-hand bat",
+    "bowlingStyle": "Right-arm fast",
+    "basePriceLakhs": 30,
+    "set": "UBA2",
+    "previousTeamId": "rr",
+    "stats": {
+      "matches": 8,
+      "wickets": 9,
+      "economy": 8.25,
+      "listA": {
+        "matches": 24,
+        "wickets": 34,
+        "economy": 4.9
+      },
+      "fc": {
+        "matches": 18,
+        "wickets": 56,
+        "economy": 3.1
+      }
+    },
+    "ratings": {
+      "overall": 74,
+      "batting": 28,
+      "bowling": 75,
+      "fielding": 80
+    }
+  },
+  {
+    "id": "p341",
+    "name": "Lhuan-dre Pretorius",
+    "country": "South Africa",
+    "isOverseas": true,
+    "isUncapped": false,
+    "role": "WK",
+    "playingRole": "OPENER",
+    "battingStyle": "Left-hand bat",
+    "bowlingStyle": "None",
+    "basePriceLakhs": 75,
+    "set": "WK2",
+    "previousTeamId": "rr",
+    "stats": {
+      "matches": 28,
+      "runs": 640,
+      "strikeRate": 138.5,
+      "listA": {
+        "matches": 26,
+        "runs": 780,
+        "average": 34.5
+      },
+      "fc": {
+        "matches": 20,
+        "runs": 960,
+        "average": 33.2
+      }
+    },
+    "ratings": {
+      "overall": 79,
+      "batting": 80,
+      "bowling": 18,
+      "fielding": 80
+    }
+  },
+  {
+    "id": "p342",
+    "name": "Sushant Mishra",
+    "country": "India",
+    "isOverseas": false,
+    "isUncapped": true,
+    "role": "BOWL",
+    "playingRole": "PACE_BOWL",
+    "battingStyle": "Left-hand bat",
+    "bowlingStyle": "Left-arm fast",
+    "basePriceLakhs": 30,
+    "set": "UFA1",
+    "previousTeamId": "rr",
+    "stats": {
+      "matches": 8,
+      "wickets": 9,
+      "economy": 8.25,
+      "listA": {
+        "matches": 24,
+        "wickets": 34,
+        "economy": 4.9
+      },
+      "fc": {
+        "matches": 18,
+        "wickets": 56,
+        "economy": 3.1
+      }
+    },
+    "ratings": {
+      "overall": 76,
+      "batting": 28,
+      "bowling": 77,
+      "fielding": 80
+    }
+  },
+  {
+    "id": "p343",
+    "name": "Yash Punja",
+    "country": "India",
+    "isOverseas": false,
+    "isUncapped": true,
+    "role": "BOWL",
+    "playingRole": "SPIN_BOWL",
+    "battingStyle": "Right-hand bat",
+    "bowlingStyle": "Right-arm legbreak",
+    "basePriceLakhs": 30,
+    "set": "UBA2",
+    "previousTeamId": "rr",
+    "stats": {
+      "matches": 8,
+      "wickets": 9,
+      "economy": 8.25,
+      "listA": {
+        "matches": 24,
+        "wickets": 34,
+        "economy": 4.9
+      },
+      "fc": {
+        "matches": 18,
+        "wickets": 56,
+        "economy": 3.1
+      }
+    },
+    "ratings": {
+      "overall": 74,
+      "batting": 28,
+      "bowling": 75,
+      "fielding": 80
     }
   }
 ]

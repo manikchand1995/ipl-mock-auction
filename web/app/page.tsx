@@ -11,6 +11,7 @@ export default function HomePage() {
   const router = useRouter();
   const [ownerName, setOwnerName] = useState('Manager');
   const [selectedTeamId, setSelectedTeamId] = useState('csk');
+  const [enableRetentions, setEnableRetentions] = useState(true);
   const [joinCode, setJoinCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -25,7 +26,7 @@ export default function HomePage() {
       {
         displayName: ownerName.trim() || 'Manager',
         preferredTeamId: selectedTeamId,
-        config: { mode },
+        config: { mode, enableRetentionAndRTM: enableRetentions },
       },
       (res: JoinSessionResponse) => {
         setLoading(false);
@@ -152,6 +153,42 @@ export default function HomePage() {
                 </div>
               );
             })()}
+
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-slate-400">
+                Auction Format
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEnableRetentions(false)}
+                  className={`rounded-xl border p-2.5 text-left transition ${
+                    !enableRetentions
+                      ? 'border-amber-400 bg-amber-500/15 text-white'
+                      : 'border-slate-800 bg-slate-950/70 text-slate-400 hover:border-slate-700'
+                  }`}
+                >
+                  <div className="text-xs font-bold">Fresh Auction</div>
+                  <div className="mt-0.5 text-[11px] opacity-80">
+                    ₹120 Cr • All players in pool
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEnableRetentions(true)}
+                  className={`rounded-xl border p-2.5 text-left transition ${
+                    enableRetentions
+                      ? 'border-emerald-400 bg-emerald-500/15 text-white'
+                      : 'border-slate-800 bg-slate-950/70 text-slate-400 hover:border-slate-700'
+                  }`}
+                >
+                  <div className="text-xs font-bold">Official IPL 2027</div>
+                  <div className="mt-0.5 text-[11px] opacity-80">
+                    Retained squads &amp; purses
+                  </div>
+                </button>
+              </div>
+            </div>
           </div>
 
           <div className="grid gap-3 pt-2 sm:grid-cols-2">

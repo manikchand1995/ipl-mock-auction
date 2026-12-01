@@ -243,20 +243,47 @@ export default function LobbyView({
               </div>
             </div>
 
-            <label className="flex cursor-pointer items-center justify-between rounded-xl border border-slate-800 bg-slate-950/60 p-3">
-              <span className="text-xs font-medium text-slate-200">
-                Enable Retentions &amp; RTM Cards
-              </span>
-              <input
-                type="checkbox"
-                disabled={!isHost}
-                checked={state.config.enableRetentionAndRTM}
-                onChange={(e) =>
-                  onUpdateConfig({ enableRetentionAndRTM: e.target.checked })
-                }
-                className="h-4 w-4 accent-amber-400"
-              />
-            </label>
+            <div className="space-y-1.5">
+              <div className="text-xs font-semibold text-slate-400">
+                Auction Format
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  disabled={!isHost}
+                  onClick={() =>
+                    onUpdateConfig({ enableRetentionAndRTM: false })
+                  }
+                  className={`rounded-xl border p-2.5 text-left transition disabled:cursor-not-allowed disabled:opacity-60 ${
+                    !state.config.enableRetentionAndRTM
+                      ? 'border-amber-400 bg-amber-500/15 text-white'
+                      : 'border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700'
+                  }`}
+                >
+                  <div className="text-xs font-bold">Fresh Auction</div>
+                  <div className="mt-0.5 text-[11px] opacity-80">
+                    ₹120 Cr purse • 0 retentions
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  disabled={!isHost}
+                  onClick={() =>
+                    onUpdateConfig({ enableRetentionAndRTM: true })
+                  }
+                  className={`rounded-xl border p-2.5 text-left transition disabled:cursor-not-allowed disabled:opacity-60 ${
+                    state.config.enableRetentionAndRTM
+                      ? 'border-emerald-400 bg-emerald-500/15 text-white'
+                      : 'border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700'
+                  }`}
+                >
+                  <div className="text-xs font-bold">Official IPL 2027</div>
+                  <div className="mt-0.5 text-[11px] opacity-80">
+                    Official retentions &amp; purses
+                  </div>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
