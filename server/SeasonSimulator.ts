@@ -20,34 +20,51 @@ import {
  * 1) Recent player form (benching out-of-form players when bench depth exists)
  * 2) Venue pitch type (extra spinners on SPIN_FRIENDLY, extra pacers on PACE_BOUNCE)
  * 3) Opponent batting strength
- * Returns the 11 sorted in authentic cricket batting order.
+ * 4) Manager's preferred/custom XI continuity (strong bonus, not a rigid lock)
+ * 5) Late-season dead-rubber bench rotation to test squad depth
+ * Returns the 11 sorted in authentic cricket batting order (preserving custom order when intact).
  */
 function selectDynamicMatchXI(
   team: TeamState,
   pitch: PitchType,
   opponentBattingScore: number,
   formMap: Record<string, number>,
-  preferredXIIds?: Set<string>
+  preferredXIIds?: Set<string>,
+  appearances: Record<string, number> = {},
+  rotateBench = false,
+  isPlayoff = false
 ): AcquiredPlayer[] {
-  if (team.customXIIds && team.customXIIds.length === 11) {
-    const squadMap = new Map(team.squad.map((s) => [s.player.id, s]));
-    const custom = team.customXIIds
-      .map((id) => squadMap.get(id))
-      .filter((s): s is AcquiredPlayer => Boolean(s));
-    if (custom.length === 11) {
-      return custom;
-    }
-  }
+  const customIds =
+    team.customXIIds && team.customXIIds.length === 11 ? team.customXIIds : null;
+  const customSet = customIds ? new Set(customIds) : null;
+  const customOrder = customIds
+    ? new Map(customIds.map((id, idx) => [id, idx]))
+    : null;
 
   const scored = team.squad
     .map((item) => {
       const p = item.player;
       let score = p.ratings.overall;
-      if (preferredXIIds?.has(p.id)) {
-        score += 8;
+      if (customSet?.has(p.id)) {
+        // Strong manager preference, but still droppable if badly out of form
+        score += rotateBench ? 6 : 14;
+      } else if (preferredXIIds?.has(p.id)) {
+        score += rotateBench ? 3 : 8;
       }
       const form = formMap[p.id] ?? 0;
       score += clamp(form, -14, 10);
+
+      // Squad depth testing: rest heavily-used starters and test bench in dead rubbers;
+      // in Playoffs, reward battle-tested league regulars AND hot-form breakout players.
+      const caps = appearances[p.id] ?? 0;
+      if (rotateBench) {
+        if (caps < 3) score += 12;
+        else if (caps >= 9) score -= 6;
+      } else if (isPlayoff) {
+        if (caps >= 7) score += 4;
+        else if (caps < 3 && form < 6) score -= 5;
+        if (caps >= 2 && form >= 8) score += 3;
+      }
 
       // Pitch adaptation
       if (pitch === 'SPIN_FRIENDLY') {
@@ -135,6 +152,18 @@ function selectDynamicMatchXI(
   for (const x of scored) {
     if (xi.length >= 11) break;
     add(x);
+  }
+
+  if (
+    customOrder &&
+    xi.length === 11 &&
+    xi.every((p) => customOrder.has(p.player.id))
+  ) {
+    return [...xi].sort(
+      (a, b) =>
+        (customOrder.get(a.player.id) ?? 99) -
+        (customOrder.get(b.player.id) ?? 99)
+    );
   }
 
   return sortPlayingXIByOrder(xi);
@@ -511,7 +540,10 @@ function simulateMatch(
   homeTeam: TeamState,
   awayTeam: TeamState,
   grades: Record<string, TeamGrade>,
-  formMap: Record<string, number>
+  formMap: Record<string, number>,
+  appearances: Record<string, number> = {},
+  rotateHome = false,
+  rotateAway = false
 ): {
   result: SimulatedMatchResult;
   homeRuns: number;
@@ -523,19 +555,26 @@ function simulateMatch(
   const ag = grades[awayTeam.franchise.id];
   const pitch = homeTeam.franchise.homeGround.pitchType;
 
+  const isPlayoff = stage !== 'LEAGUE';
   const homeXI = selectDynamicMatchXI(
     homeTeam,
     pitch,
     ag?.battingScore ?? 75,
     formMap,
-    hg ? new Set(hg.playingXI.map((p) => p.player.id)) : undefined
+    hg ? new Set(hg.playingXI.map((p) => p.player.id)) : undefined,
+    appearances,
+    rotateHome,
+    isPlayoff
   );
   const awayXI = selectDynamicMatchXI(
     awayTeam,
     pitch,
     hg?.battingScore ?? 75,
     formMap,
-    ag ? new Set(ag.playingXI.map((p) => p.player.id)) : undefined
+    ag ? new Set(ag.playingXI.map((p) => p.player.id)) : undefined,
+    appearances,
+    rotateAway,
+    isPlayoff
   );
 
   // Select Impact Player substitutions:
@@ -691,6 +730,21 @@ function simulateMatch(
     Math.random() < 0.95 ? pickImpactSub(chaseTeam, chaseXI, 'BAT') : null;
   const batFirstXIForBowl = batFirstImpact ? batFirstImpact.updatedXI : batFirstXI;
   const chaseXIForBat = chaseImpact ? chaseImpact.updatedXI : chaseXI;
+
+  for (const p of homeXI) {
+    appearances[p.player.id] = (appearances[p.player.id] ?? 0) + 1;
+  }
+  for (const p of awayXI) {
+    appearances[p.player.id] = (appearances[p.player.id] ?? 0) + 1;
+  }
+  if (batFirstImpact) {
+    const id = batFirstImpact.info.inPlayerId;
+    appearances[id] = (appearances[id] ?? 0) + 1;
+  }
+  if (chaseImpact) {
+    const id = chaseImpact.info.inPlayerId;
+    appearances[id] = (appearances[id] ?? 0) + 1;
+  }
 
   const batFirstDynamic = computeXIRatings(batFirstXI, pitch, formMap);
   const chaseDynamic = computeXIRatings(chaseXIForBat, pitch, formMap);
@@ -953,7 +1007,36 @@ export function simulateIPLSeason(
 
   const allMatches: SimulatedMatchResult[] = [];
   const formMap: Record<string, number> = {};
+  const appearances: Record<string, number> = {};
+  const totalLeagueMatchesPerTeam = Math.max(
+    1,
+    (Object.keys(teams).length - 1) * 2
+  );
   let matchNum = 1;
+
+  const isDeadRubber = (teamId: string): boolean => {
+    const row = table[teamId];
+    if (!row || row.played < Math.floor(totalLeagueMatchesPerTeam * 0.55)) {
+      return false;
+    }
+    const sorted = Object.values(table).sort(
+      (a, b) => b.points - a.points || b.won - a.won
+    );
+    const fourthPts = sorted[3]?.points ?? 0;
+    const fifthMaxPts = sorted
+      .slice(4)
+      .reduce(
+        (max, r) =>
+          Math.max(
+            max,
+            r.points + Math.max(0, totalLeagueMatchesPerTeam - r.played) * 2
+          ),
+        0
+      );
+    const maxPossiblePts =
+      row.points + Math.max(0, totalLeagueMatchesPerTeam - row.played) * 2;
+    return row.points > fifthMaxPts || maxPossiblePts < fourthPts;
+  };
 
   for (const fix of fixtures) {
     const home = teams[fix.homeId];
@@ -966,7 +1049,10 @@ export function simulateIPLSeason(
       home,
       away,
       grades,
-      formMap
+      formMap,
+      appearances,
+      isDeadRubber(fix.homeId),
+      isDeadRubber(fix.awayId)
     );
     allMatches.push(sim.result);
     matchNum++;
@@ -1025,7 +1111,8 @@ export function simulateIPLSeason(
     seed1,
     seed2,
     grades,
-    formMap
+    formMap,
+    appearances
   ).result;
   const elim = simulateMatch(
     'ELIM',
@@ -1035,7 +1122,8 @@ export function simulateIPLSeason(
     seed3,
     seed4,
     grades,
-    formMap
+    formMap,
+    appearances
   ).result;
 
   const q1Winner = teams[q1.winnerTeamId];
@@ -1050,7 +1138,8 @@ export function simulateIPLSeason(
     q1Loser,
     elimWinner,
     grades,
-    formMap
+    formMap,
+    appearances
   ).result;
   const q2Winner = teams[q2.winnerTeamId];
 
@@ -1062,7 +1151,8 @@ export function simulateIPLSeason(
     q1Winner,
     q2Winner,
     grades,
-    formMap
+    formMap,
+    appearances
   ).result;
 
   const playoffs = [q1, elim, q2, finalMatch];
