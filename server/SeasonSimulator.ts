@@ -26,12 +26,26 @@ function selectDynamicMatchXI(
   team: TeamState,
   pitch: PitchType,
   opponentBattingScore: number,
-  formMap: Record<string, number>
+  formMap: Record<string, number>,
+  preferredXIIds?: Set<string>
 ): AcquiredPlayer[] {
+  if (team.customXIIds && team.customXIIds.length === 11) {
+    const squadMap = new Map(team.squad.map((s) => [s.player.id, s]));
+    const custom = team.customXIIds
+      .map((id) => squadMap.get(id))
+      .filter((s): s is AcquiredPlayer => Boolean(s));
+    if (custom.length === 11) {
+      return custom;
+    }
+  }
+
   const scored = team.squad
     .map((item) => {
       const p = item.player;
       let score = p.ratings.overall;
+      if (preferredXIIds?.has(p.id)) {
+        score += 8;
+      }
       const form = formMap[p.id] ?? 0;
       score += clamp(form, -14, 10);
 
@@ -513,13 +527,15 @@ function simulateMatch(
     homeTeam,
     pitch,
     ag?.battingScore ?? 75,
-    formMap
+    formMap,
+    hg ? new Set(hg.playingXI.map((p) => p.player.id)) : undefined
   );
   const awayXI = selectDynamicMatchXI(
     awayTeam,
     pitch,
     hg?.battingScore ?? 75,
-    formMap
+    formMap,
+    ag ? new Set(ag.playingXI.map((p) => p.player.id)) : undefined
   );
 
   // Select Impact Player substitutions:
@@ -561,7 +577,9 @@ function simulateMatch(
         preferRole === 'BOWL'
           ? p.player.ratings.bowling
           : p.player.ratings.batting;
-      return skill + p.player.ratings.overall * 0.4 + roleMatch + form * 0.5;
+      const customBoost =
+        team.customImpactId && p.player.id === team.customImpactId ? 24 : 0;
+      return skill + p.player.ratings.overall * 0.4 + roleMatch + form * 0.5 + customBoost;
     };
 
     const sortedBench = [...bench].sort((a, b) => scoreIn(b) - scoreIn(a));

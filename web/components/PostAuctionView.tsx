@@ -1,6 +1,6 @@
 'use client';
 
-import { Pencil, Play, RotateCcw, Sparkles, TrendingUp } from 'lucide-react';
+import { Pencil, Play, RotateCcw, Sparkles, TrendingUp, X } from 'lucide-react';
 import { useState } from 'react';
 import { formatINR, PLAYING_ROLE_LABELS } from '@shared/rules';
 import { PublicRoomState } from '@shared/types';
@@ -36,11 +36,12 @@ export default function PostAuctionView({
     myTeam?.franchise.id || 'csk'
   );
   const [selectedPlayerId, setSelectedPlayerId] = useState<string | null>(null);
-  const [editMode, setEditMode] = useState(false);
-  const [dragIndex, setDragIndex] = useState<number | null>(null);
-  const [swapSource, setSwapSource] = useState<
-    { type: 'XI'; id: string } | { type: 'IMP' } | null
-  >(null);
+  const [lineupModalOpen, setLineupModalOpen] = useState(false);
+  const [draftXI, setDraftXI] = useState<string[]>([]);
+  const [draftImpact, setDraftImpact] = useState<string | null>(null);
+  const [draftCap, setDraftCap] = useState<string | null>(null);
+  const [draftVc, setDraftVc] = useState<string | null>(null);
+  const [draftWk, setDraftWk] = useState<string | null>(null);
   const [lineupError, setLineupError] = useState<string | null>(null);
 
   const grades = state.grades || {};
@@ -168,15 +169,19 @@ export default function PostAuctionView({
                 {isMyActiveTeam && (
                   <button
                     type="button"
-                    onClick={() => setEditMode((v) => !v)}
-                    className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-bold transition ${
-                      editMode
-                        ? 'border-amber-400 bg-amber-400 text-slate-950'
-                        : 'border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700'
-                    }`}
+                    onClick={() => {
+                      setDraftXI(activeGrade.playingXI.map((x) => x.player.id));
+                      setDraftImpact(activeGrade.impactPlayer?.player.id ?? null);
+                      setDraftCap(captainId);
+                      setDraftVc(viceCaptainId);
+                      setDraftWk(wicketkeeperId);
+                      setLineupError(null);
+                      setLineupModalOpen(true);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-bold text-slate-200 transition hover:bg-slate-700"
                   >
-                    <Pencil className="h-3 w-3" />
-                    {editMode ? 'Done' : 'C / VC / WK'}
+                    <Pencil className="h-3 w-3 text-amber-400" />
+                    Edit Lineup
                   </button>
                 )}
                 <span className="rounded-lg bg-slate-800 px-3 py-1 text-xs font-bold text-amber-300">
@@ -191,81 +196,10 @@ export default function PostAuctionView({
                 const isVC = item.player.id === viceCaptainId;
                 const isWK = item.player.id === wicketkeeperId;
                 const isRetained = item.acquiredVia === 'RETENTION';
-                const isSwapSelected =
-                  swapSource?.type === 'XI' && swapSource.id === item.player.id;
                 return (
                 <div
                   key={item.player.id}
-                  draggable={Boolean(isMyActiveTeam && onSetCustomLineup)}
-                  onDragStart={() => setDragIndex(idx)}
-                  onDragOver={(e) => {
-                    if (isMyActiveTeam && dragIndex !== null) {
-                      e.preventDefault();
-                    }
-                  }}
-                  onDrop={() => {
-                    if (
-                      isMyActiveTeam &&
-                      onSetCustomLineup &&
-                      dragIndex !== null &&
-                      dragIndex !== idx
-                    ) {
-                      setLineupError(null);
-                      const ids = activeGrade.playingXI.map((x) => x.player.id);
-                      const [moved] = ids.splice(dragIndex, 1);
-                      ids.splice(idx, 0, moved);
-                      onSetCustomLineup(ids, activeGrade.impactPlayer?.player.id ?? null);
-                    }
-                    setDragIndex(null);
-                  }}
-                  onDragEnd={() => setDragIndex(null)}
-                  onDoubleClick={() => {
-                    if (!isMyActiveTeam || !onSetCustomLineup) return;
-                    setLineupError(null);
-                    setSwapSource(
-                      isSwapSelected ? null : { type: 'XI', id: item.player.id }
-                    );
-                  }}
-                  onClick={() => {
-                    if (!isMyActiveTeam || !onSetCustomLineup || !swapSource) return;
-                    setLineupError(null);
-                    if (swapSource.type === 'XI') {
-                      if (swapSource.id === item.player.id) {
-                        setSwapSource(null);
-                        return;
-                      }
-                      const ids = activeGrade.playingXI.map((x) => x.player.id);
-                      const a = ids.indexOf(swapSource.id);
-                      const b = ids.indexOf(item.player.id);
-                      if (a !== -1 && b !== -1) {
-                        [ids[a], ids[b]] = [ids[b], ids[a]];
-                        onSetCustomLineup(ids, activeGrade.impactPlayer?.player.id ?? null);
-                      }
-                      setSwapSource(null);
-                    } else {
-                      const xiIds = activeGrade.playingXI.map((x) =>
-                        x.player.id === item.player.id
-                          ? activeGrade.impactPlayer!.player.id
-                          : x.player.id
-                      );
-                      onSetCustomLineup(xiIds, item.player.id);
-                      setSwapSource(null);
-                    }
-                  }}
-                  title={
-                    isMyActiveTeam && onSetCustomLineup
-                      ? 'Drag to reorder or double-tap to swap'
-                      : undefined
-                  }
-                  className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-xs transition ${
-                    isMyActiveTeam && onSetCustomLineup ? 'cursor-grab active:cursor-grabbing' : ''
-                  } ${
-                    isSwapSelected
-                      ? 'border-sky-400 bg-sky-500/10'
-                      : dragIndex === idx
-                        ? 'border-amber-400/60 opacity-60'
-                        : 'border-slate-800 bg-slate-950/60'
-                  }`}
+                  className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950/60 px-3.5 py-2.5 text-xs"
                 >
                   <div className="flex items-center gap-2.5">
                     <span className="font-mono text-slate-500">
@@ -316,46 +250,6 @@ export default function PostAuctionView({
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    {isMyActiveTeam && editMode && (
-                      <div className="flex gap-1">
-                        <button
-                          type="button"
-                          onClick={() => assignRole(item.player.id, 'C')}
-                          className={`rounded px-1.5 py-0.5 text-[10px] font-bold transition ${
-                            isC
-                              ? 'bg-amber-400 text-slate-950'
-                              : 'bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white'
-                          }`}
-                          title="Set as Captain"
-                        >
-                          C
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => assignRole(item.player.id, 'VC')}
-                          className={`rounded px-1.5 py-0.5 text-[10px] font-bold transition ${
-                            isVC
-                              ? 'bg-sky-400 text-slate-950'
-                              : 'bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white'
-                          }`}
-                          title="Set as Vice-Captain"
-                        >
-                          VC
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => assignRole(item.player.id, 'WK')}
-                          className={`rounded px-1.5 py-0.5 text-[10px] font-bold transition ${
-                            isWK
-                              ? 'bg-emerald-400 text-slate-950'
-                              : 'bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white'
-                          }`}
-                          title="Set as Wicketkeeper"
-                        >
-                          WK
-                        </button>
-                      </div>
-                    )}
                     <span className="shrink-0 whitespace-nowrap font-mono text-amber-300">
                       {formatINR(item.priceLakhs)}
                     </span>
@@ -367,23 +261,7 @@ export default function PostAuctionView({
                 const imp = activeGrade.impactPlayer;
                 const isRetained = imp.acquiredVia === 'RETENTION';
                 return (
-                  <div
-                    onDoubleClick={() => {
-                      if (!isMyActiveTeam || !onSetCustomLineup) return;
-                      setLineupError(null);
-                      setSwapSource(swapSource?.type === 'IMP' ? null : { type: 'IMP' });
-                    }}
-                    title={
-                      isMyActiveTeam && onSetCustomLineup
-                        ? 'Double-tap to swap Impact Player'
-                        : undefined
-                    }
-                    className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-xs transition ${
-                      swapSource?.type === 'IMP'
-                        ? 'border-sky-400 bg-sky-500/10'
-                        : 'border-slate-800 bg-slate-950/60'
-                    }`}
-                  >
+                  <div className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950/60 px-3.5 py-2.5 text-xs">
                     <div className="flex items-center gap-2.5">
                       <span className="font-mono text-sky-400">12.</span>
                       <div>
@@ -425,17 +303,6 @@ export default function PostAuctionView({
                 );
               })()}
             </div>
-
-            {lineupError && (
-              <p className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 text-xs text-rose-300">
-                {lineupError}
-              </p>
-            )}
-            {swapSource && isMyActiveTeam && (
-              <p className="rounded-lg border border-sky-500/40 bg-sky-500/10 px-3 py-1.5 text-xs text-sky-300">
-                Tap another XI player, IMP, or a bench player below to swap (or drag XI rows to reorder).
-              </p>
-            )}
 
             {/* Full Bench / Reserves */}
             {(() => {
@@ -489,62 +356,6 @@ export default function PostAuctionView({
                             </div>
                           </div>
                           <div className="flex items-center gap-2">
-                            {isMyActiveTeam && onSetCustomLineup && swapSource && (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  const xiIds = activeGrade.playingXI.map((x) => x.player.id);
-                                  const currentImpId =
-                                    activeGrade.impactPlayer?.player.id ?? null;
-                                  let nextXI = [...xiIds];
-                                  let nextImp = currentImpId;
-                                  if (swapSource.type === 'IMP') {
-                                    nextImp = item.player.id;
-                                  } else {
-                                    nextXI = xiIds.map((id) =>
-                                      id === swapSource.id ? item.player.id : id
-                                    );
-                                  }
-                                  const xiPlayers = nextXI
-                                    .map((id) =>
-                                      activeTeam.squad.find((s) => s.player.id === id)
-                                    )
-                                    .filter(Boolean);
-                                  const osXI = xiPlayers.filter(
-                                    (s) => s!.player.isOverseas
-                                  ).length;
-                                  if (osXI > 4) {
-                                    setLineupError('Max 4 overseas players allowed in Playing XI.');
-                                    return;
-                                  }
-                                  if (!xiPlayers.some((s) => s!.player.role === 'WK')) {
-                                    setLineupError('Playing XI must include at least 1 Wicketkeeper.');
-                                    return;
-                                  }
-                                  if (nextImp) {
-                                    const impObj = activeTeam.squad.find(
-                                      (s) => s.player.id === nextImp
-                                    );
-                                    if (impObj?.player.isOverseas && osXI >= 4) {
-                                      setLineupError(
-                                        'Overseas Impact Sub not allowed with 4 overseas starters.'
-                                      );
-                                      return;
-                                    }
-                                    if (nextImp === captainId || nextImp === viceCaptainId) {
-                                      setLineupError('Captain/Vice-Captain cannot be Impact Sub.');
-                                      return;
-                                    }
-                                  }
-                                  setLineupError(null);
-                                  setSwapSource(null);
-                                  onSetCustomLineup(nextXI, nextImp);
-                                }}
-                                className="rounded bg-sky-500/20 px-2 py-0.5 text-[10px] font-bold text-sky-300 hover:bg-sky-500/30"
-                              >
-                                Swap In
-                              </button>
-                            )}
                             <span className="shrink-0 whitespace-nowrap font-mono text-emerald-400">
                               {formatINR(item.priceLakhs)}
                             </span>
@@ -654,6 +465,202 @@ export default function PostAuctionView({
         state={state}
         onClose={() => setSelectedPlayerId(null)}
       />
+
+      {/* Edit Lineup Modal */}
+      {lineupModalOpen && activeTeam && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+          <div className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-800 px-5 py-4">
+              <h3 className="text-base font-bold text-white">
+                Edit {activeTeam.franchise.shortName} Playing XII &amp; Roles
+              </h3>
+              <button
+                type="button"
+                onClick={() => setLineupModalOpen(false)}
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="flex-1 space-y-2.5 overflow-y-auto p-5 text-xs">
+              <p className="text-slate-400">
+                Choose any player for each batting slot (1–11) or Impact Sub (12). Selecting a player already in another slot swaps them automatically.
+              </p>
+
+              {draftXI.map((pid, idx) => (
+                <div
+                  key={`slot-${idx}`}
+                  className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2"
+                >
+                  <span className="w-6 font-mono font-bold text-slate-400">
+                    {idx + 1}.
+                  </span>
+                  <select
+                    value={pid}
+                    onChange={(e) => {
+                      const nextId = e.target.value;
+                      setLineupError(null);
+                      setDraftXI((prev) => {
+                        const copy = [...prev];
+                        const existingIdx = copy.indexOf(nextId);
+                        if (existingIdx !== -1) {
+                          copy[existingIdx] = prev[idx];
+                        } else if (draftImpact === nextId) {
+                          setDraftImpact(prev[idx]);
+                        }
+                        copy[idx] = nextId;
+                        return copy;
+                      });
+                    }}
+                    className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 py-1.5 pr-8 pl-2.5 text-white"
+                  >
+                    {activeTeam.squad.map((s) => (
+                      <option key={s.player.id} value={s.player.id}>
+                        {s.player.name} ({s.player.role} • OVR {s.player.ratings.overall}
+                        {s.player.isOverseas ? ' ✈️' : ''})
+                      </option>
+                    ))}
+                  </select>
+                  <div className="flex gap-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDraftCap(pid);
+                        if (draftVc === pid) setDraftVc(null);
+                      }}
+                      className={`rounded px-2 py-1 text-[10px] font-bold ${
+                        draftCap === pid
+                          ? 'bg-amber-400 text-slate-950'
+                          : 'bg-slate-800 text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      C
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDraftVc(pid);
+                        if (draftCap === pid) setDraftCap(null);
+                      }}
+                      className={`rounded px-2 py-1 text-[10px] font-bold ${
+                        draftVc === pid
+                          ? 'bg-sky-400 text-slate-950'
+                          : 'bg-slate-800 text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      VC
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDraftWk(pid)}
+                      className={`rounded px-2 py-1 text-[10px] font-bold ${
+                        draftWk === pid
+                          ? 'bg-emerald-400 text-slate-950'
+                          : 'bg-slate-800 text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      WK
+                    </button>
+                  </div>
+                </div>
+              ))}
+
+              <div className="flex items-center gap-2 rounded-xl border border-sky-500/30 bg-sky-950/20 px-3 py-2">
+                <span className="w-6 font-mono font-bold text-sky-400">12.</span>
+                <select
+                  value={draftImpact ?? ''}
+                  onChange={(e) => {
+                    const nextId = e.target.value || null;
+                    setLineupError(null);
+                    if (nextId && draftXI.includes(nextId)) {
+                      const xiIdx = draftXI.indexOf(nextId);
+                      if (draftImpact) {
+                        setDraftXI((prev) => {
+                          const copy = [...prev];
+                          copy[xiIdx] = draftImpact;
+                          return copy;
+                        });
+                      }
+                    }
+                    setDraftImpact(nextId);
+                  }}
+                  className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 py-1.5 pr-8 pl-2.5 text-white"
+                >
+                  <option value="">None</option>
+                  {activeTeam.squad.map((s) => (
+                    <option key={s.player.id} value={s.player.id}>
+                      {s.player.name} ({s.player.role} • OVR {s.player.ratings.overall}
+                      {s.player.isOverseas ? ' ✈️' : ''})
+                    </option>
+                  ))}
+                </select>
+                <span className="rounded bg-sky-500/20 px-2 py-1 text-[10px] font-bold text-sky-300">
+                  IMP
+                </span>
+              </div>
+
+              {lineupError && (
+                <p className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+                  {lineupError}
+                </p>
+              )}
+            </div>
+
+            <div className="flex justify-end gap-2 border-t border-slate-800 px-5 py-3">
+              <button
+                type="button"
+                onClick={() => setLineupModalOpen(false)}
+                className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-xs font-bold text-slate-200 hover:bg-slate-700"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const xiPlayers = draftXI
+                    .map((id) => activeTeam.squad.find((s) => s.player.id === id))
+                    .filter(Boolean);
+                  const osXI = xiPlayers.filter((s) => s!.player.isOverseas).length;
+                  if (osXI > 4) {
+                    setLineupError('Max 4 overseas players allowed in Playing XI.');
+                    return;
+                  }
+                  if (!xiPlayers.some((s) => s!.player.role === 'WK')) {
+                    setLineupError('Playing XI must include at least 1 Wicketkeeper.');
+                    return;
+                  }
+                  if (draftImpact) {
+                    if (draftXI.includes(draftImpact)) {
+                      setLineupError('Impact Player cannot also be in Playing XI.');
+                      return;
+                    }
+                    const impObj = activeTeam.squad.find(
+                      (s) => s.player.id === draftImpact
+                    );
+                    if (impObj?.player.isOverseas && osXI >= 4) {
+                      setLineupError(
+                        'Overseas Impact Sub not allowed with 4 overseas starters.'
+                      );
+                      return;
+                    }
+                    if (draftImpact === draftCap || draftImpact === draftVc) {
+                      setLineupError('Captain/Vice-Captain cannot be Impact Sub.');
+                      return;
+                    }
+                  }
+                  onSetLeadership?.(draftCap, draftVc, draftWk);
+                  onSetCustomLineup?.(draftXI, draftImpact);
+                  setLineupModalOpen(false);
+                }}
+                className="rounded-xl bg-amber-400 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-300"
+              >
+                Save Lineup
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
