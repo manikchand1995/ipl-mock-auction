@@ -16,6 +16,7 @@ export default function HomePage() {
   const [selectedTeamId, setSelectedTeamId] = useState('csk');
   const [auctionFormat, setAuctionFormat] =
     useState<AuctionFormat>('OFFICIAL_2027');
+  const [speedMock, setSpeedMock] = useState(false);
   const [joinCode, setJoinCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -34,6 +35,8 @@ export default function HomePage() {
           mode,
           auctionFormat,
           enableRetentionAndRTM: auctionFormat !== 'FRESH',
+          bidTimerSeconds: speedMock ? 5 : 10,
+          bidResetSeconds: speedMock ? 3 : 6,
         },
       },
       (res: JoinSessionResponse) => {
@@ -95,7 +98,7 @@ export default function HomePage() {
             alt="IPL Logo"
             className="h-5 w-auto object-contain"
           />
-          <span>IPL Auction Simulator</span>
+          <span>IPL 2027 Auction Simulator • Dec 16 Prep</span>
         </div>
         <h1 className="text-4xl font-black tracking-tight text-white md:text-6xl">
           Build Your <span className="text-amber-400">Championship</span> Squad
@@ -237,6 +240,23 @@ export default function HomePage() {
                   </div>
                 </button>
               </div>
+              <button
+                type="button"
+                onClick={() => setSpeedMock((v) => !v)}
+                aria-pressed={speedMock}
+                className={`mt-2 flex w-full items-center justify-between rounded-xl border px-3 py-2 text-xs transition ${
+                  speedMock
+                    ? 'border-amber-400 bg-amber-500/15 text-amber-200'
+                    : 'border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700'
+                }`}
+              >
+                <span className="font-semibold">
+                  ⚡ Speed Mock (5s fast bid timer)
+                </span>
+                <span className="font-mono text-[11px] font-bold">
+                  {speedMock ? 'ON' : 'OFF'}
+                </span>
+              </button>
             </div>
           </div>
 

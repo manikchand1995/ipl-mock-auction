@@ -1,11 +1,13 @@
 'use client';
 
-import { Pencil, Play, RotateCcw, Sparkles, TrendingUp, X } from 'lucide-react';
+import { Pencil, Play, RotateCcw, Share2, Sparkles, TrendingUp, X } from 'lucide-react';
 import { useState } from 'react';
 import { formatINR, PLAYING_ROLE_LABELS } from '@shared/rules';
 import { PublicRoomState } from '@shared/types';
+import { shareOrDownloadSquadCard } from '@/lib/shareSquadCard';
 import PlayerStatsModal from './PlayerStatsModal';
 import SeasonCenter from './SeasonCenter';
+import SupportButton from './SupportButton';
 import TeamLogo from './TeamLogo';
 
 interface PostAuctionViewProps {
@@ -42,6 +44,7 @@ export default function PostAuctionView({
   const [draftCap, setDraftCap] = useState<string | null>(null);
   const [draftVc, setDraftVc] = useState<string | null>(null);
   const [draftWk, setDraftWk] = useState<string | null>(null);
+  const [swapPickId, setSwapPickId] = useState<string | null>(null);
   const [lineupError, setLineupError] = useState<string | null>(null);
 
   const grades = state.grades || {};
@@ -71,17 +74,20 @@ export default function PostAuctionView({
     (s) => s.player.id === wicketkeeperId
   )?.player;
 
-  const assignRole = (playerId: string, role: 'C' | 'VC' | 'WK') => {
-    if (!onSetLeadership || !isMyActiveTeam) return;
-    if (role === 'C') {
-      const nextVc = viceCaptainId === playerId ? captainId : viceCaptainId;
-      onSetLeadership(playerId, nextVc ?? null, wicketkeeperId);
-    } else if (role === 'VC') {
-      const nextCap = captainId === playerId ? viceCaptainId : captainId;
-      onSetLeadership(nextCap ?? null, playerId, wicketkeeperId);
-    } else {
-      onSetLeadership(captainId, viceCaptainId, playerId);
-    }
+  const [shareStatus, setShareStatus] = useState<'idle' | 'saved'>('idle');
+
+  const handleShareCard = async () => {
+    if (!activeTeam || !activeGrade) return;
+    await shareOrDownloadSquadCard({
+      team: activeTeam,
+      grade: activeGrade,
+      seasonResult: state.seasonResult,
+      captainId,
+      viceCaptainId,
+      wicketkeeperId,
+    });
+    setShareStatus('saved');
+    setTimeout(() => setShareStatus('idle'), 2500);
   };
 
   return (
@@ -96,6 +102,7 @@ export default function PostAuctionView({
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-3">
+          <SupportButton label="Buy Me a Chai" />
           <button
             onClick={onSimulateSeason}
             className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 px-5 py-2.5 text-sm font-black text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:brightness-110"
@@ -165,7 +172,15 @@ export default function PostAuctionView({
                 <TeamLogo teamId={activeTeam.franchise.id} size={26} />
                 {activeTeam.franchise.name} — Possible XII
               </h2>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleShareCard}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/40 bg-sky-500/15 px-2.5 py-1 text-xs font-bold text-sky-300 transition hover:bg-sky-500/25"
+                >
+                  <Share2 className="h-3 w-3" />
+                  {shareStatus === 'saved' ? 'Card Ready!' : 'Share Card'}
+                </button>
                 {isMyActiveTeam && (
                   <button
                     type="button"
@@ -175,6 +190,7 @@ export default function PostAuctionView({
                       setDraftCap(captainId);
                       setDraftVc(viceCaptainId);
                       setDraftWk(wicketkeeperId);
+                      setSwapPickId(null);
                       setLineupError(null);
                       setLineupModalOpen(true);
                     }}
@@ -467,15 +483,84 @@ export default function PostAuctionView({
       />
 
       {/* Edit Lineup Modal */}
-      {lineupModalOpen && activeTeam && (
+      {lineupModalOpen && activeTeam && (() => {
+        const squadMap = new Map(
+          activeTeam.squad.map((s) => [s.player.id, s])
+        );
+        const xiSet = new Set(draftXI);
+        const benchSquad = activeTeam.squad.filter(
+          (s) => !xiSet.has(s.player.id) && s.player.id !== draftImpact
+        );
+        const swapPickName = swapPickId
+          ? squadMap.get(swapPickId)?.player.name
+          : null;
+
+        const handleSwapTap = (targetId: string) => {
+          setLineupError(null);
+          if (!swapPickId) {
+            setSwapPickId(targetId);
+            return;
+          }
+          if (swapPickId === targetId) {
+            setSwapPickId(null);
+            return;
+          }
+          const aIdx = draftXI.indexOf(swapPickId);
+          const bIdx = draftXI.indexOf(targetId);
+          const aImp = draftImpact === swapPickId;
+          const bImp = draftImpact === targetId;
+
+          if (aIdx !== -1 && bIdx !== -1) {
+            setDraftXI((prev) => {
+              const copy = [...prev];
+              copy[aIdx] = targetId;
+              copy[bIdx] = swapPickId;
+              return copy;
+            });
+          } else if (aIdx !== -1 && bImp) {
+            setDraftXI((prev) => {
+              const copy = [...prev];
+              copy[aIdx] = targetId;
+              return copy;
+            });
+            setDraftImpact(swapPickId);
+          } else if (bIdx !== -1 && aImp) {
+            setDraftXI((prev) => {
+              const copy = [...prev];
+              copy[bIdx] = swapPickId;
+              return copy;
+            });
+            setDraftImpact(targetId);
+          } else if (aIdx !== -1) {
+            setDraftXI((prev) => {
+              const copy = [...prev];
+              copy[aIdx] = targetId;
+              return copy;
+            });
+          } else if (bIdx !== -1) {
+            setDraftXI((prev) => {
+              const copy = [...prev];
+              copy[bIdx] = swapPickId;
+              return copy;
+            });
+          } else if (aImp) {
+            setDraftImpact(targetId);
+          } else if (bImp) {
+            setDraftImpact(swapPickId);
+          }
+          setSwapPickId(null);
+        };
+
+        return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-          <div className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl">
+          <div className="flex max-h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-800 px-5 py-4">
               <h3 className="text-base font-bold text-white">
                 Edit {activeTeam.franchise.shortName} Playing XII &amp; Roles
               </h3>
               <button
                 type="button"
+                aria-label="Close lineup editor"
                 onClick={() => setLineupModalOpen(false)}
                 className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
               >
@@ -483,125 +568,229 @@ export default function PostAuctionView({
               </button>
             </div>
 
-            <div className="flex-1 space-y-2.5 overflow-y-auto p-5 text-xs">
-              <p className="text-slate-400">
-                Choose any player for each batting slot (1–11) or Impact Sub (12). Selecting a player already in another slot swaps them automatically.
-              </p>
-
-              {draftXI.map((pid, idx) => (
-                <div
-                  key={`slot-${idx}`}
-                  className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2"
-                >
-                  <span className="w-6 font-mono font-bold text-slate-400">
-                    {idx + 1}.
+            <div className="border-b border-slate-800 bg-slate-950/60 px-5 py-2.5 text-xs">
+              {swapPickName ? (
+                <div className="flex items-center justify-between gap-2 text-amber-300">
+                  <span>
+                    Selected <strong>{swapPickName}</strong> — tap any player in
+                    Playing XII, IMP, or Bench to swap.
                   </span>
-                  <select
-                    value={pid}
-                    onChange={(e) => {
-                      const nextId = e.target.value;
-                      setLineupError(null);
-                      setDraftXI((prev) => {
-                        const copy = [...prev];
-                        const existingIdx = copy.indexOf(nextId);
-                        if (existingIdx !== -1) {
-                          copy[existingIdx] = prev[idx];
-                        } else if (draftImpact === nextId) {
-                          setDraftImpact(prev[idx]);
-                        }
-                        copy[idx] = nextId;
-                        return copy;
-                      });
-                    }}
-                    className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 py-1.5 pr-8 pl-2.5 text-white"
+                  <button
+                    type="button"
+                    onClick={() => setSwapPickId(null)}
+                    className="shrink-0 rounded bg-slate-800 px-2 py-0.5 text-[11px] font-semibold text-slate-200 hover:bg-slate-700"
                   >
-                    {activeTeam.squad.map((s) => (
-                      <option key={s.player.id} value={s.player.id}>
-                        {s.player.name} ({s.player.role} • OVR {s.player.ratings.overall}
-                        {s.player.isOverseas ? ' ✈️' : ''})
-                      </option>
-                    ))}
-                  </select>
-                  <div className="flex gap-1">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setDraftCap(pid);
-                        if (draftVc === pid) setDraftVc(null);
-                      }}
-                      className={`rounded px-2 py-1 text-[10px] font-bold ${
-                        draftCap === pid
-                          ? 'bg-amber-400 text-slate-950'
-                          : 'bg-slate-800 text-slate-400 hover:text-white'
-                      }`}
-                    >
-                      C
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setDraftVc(pid);
-                        if (draftCap === pid) setDraftCap(null);
-                      }}
-                      className={`rounded px-2 py-1 text-[10px] font-bold ${
-                        draftVc === pid
-                          ? 'bg-sky-400 text-slate-950'
-                          : 'bg-slate-800 text-slate-400 hover:text-white'
-                      }`}
-                    >
-                      VC
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDraftWk(pid)}
-                      className={`rounded px-2 py-1 text-[10px] font-bold ${
-                        draftWk === pid
-                          ? 'bg-emerald-400 text-slate-950'
-                          : 'bg-slate-800 text-slate-400 hover:text-white'
-                      }`}
-                    >
-                      WK
-                    </button>
-                  </div>
+                    Clear
+                  </button>
                 </div>
-              ))}
-
-              <div className="flex items-center gap-2 rounded-xl border border-sky-500/30 bg-sky-950/20 px-3 py-2">
-                <span className="w-6 font-mono font-bold text-sky-400">12.</span>
-                <select
-                  value={draftImpact ?? ''}
-                  onChange={(e) => {
-                    const nextId = e.target.value || null;
-                    setLineupError(null);
-                    if (nextId && draftXI.includes(nextId)) {
-                      const xiIdx = draftXI.indexOf(nextId);
-                      if (draftImpact) {
-                        setDraftXI((prev) => {
-                          const copy = [...prev];
-                          copy[xiIdx] = draftImpact;
-                          return copy;
-                        });
-                      }
-                    }
-                    setDraftImpact(nextId);
-                  }}
-                  className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 py-1.5 pr-8 pl-2.5 text-white"
-                >
-                  <option value="">None</option>
-                  {activeTeam.squad.map((s) => (
-                    <option key={s.player.id} value={s.player.id}>
-                      {s.player.name} ({s.player.role} • OVR {s.player.ratings.overall}
-                      {s.player.isOverseas ? ' ✈️' : ''})
-                    </option>
-                  ))}
-                </select>
-                <span className="rounded bg-sky-500/20 px-2 py-1 text-[10px] font-bold text-sky-300">
-                  IMP
+              ) : (
+                <span className="text-slate-400">
+                  Tap any 2 players across Playing XI, Impact Sub, or Bench to
+                  swap batting order or bring in bench players.
                 </span>
+              )}
+            </div>
+
+            <div className="grid flex-1 gap-4 overflow-y-auto p-5 text-xs md:grid-cols-5">
+              <div className="space-y-1.5 md:col-span-3">
+                <div className="mb-1 font-bold tracking-wider text-slate-400 uppercase">
+                  Playing XI &amp; Impact Sub
+                </div>
+                {draftXI.map((pid, idx) => {
+                  const s = squadMap.get(pid);
+                  if (!s) return null;
+                  const isPicked = swapPickId === pid;
+                  return (
+                    <div
+                      key={`slot-${pid}`}
+                      onClick={() => handleSwapTap(pid)}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          handleSwapTap(pid);
+                        }
+                      }}
+                      className={`flex cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 py-2 transition ${
+                        isPicked
+                          ? 'border-amber-400 bg-amber-500/15 ring-1 ring-amber-400/50'
+                          : swapPickId
+                            ? 'border-slate-700 bg-slate-950/60 hover:border-amber-400/60'
+                            : 'border-slate-800 bg-slate-950/60 hover:border-slate-600'
+                      }`}
+                    >
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <span className="w-5 shrink-0 font-mono font-bold text-slate-400">
+                          {idx + 1}.
+                        </span>
+                        <div className="min-w-0">
+                          <div className="truncate font-semibold text-white">
+                            {s.player.name}
+                            {s.player.isOverseas && (
+                              <span className="ml-1 text-[10px] text-sky-400">
+                                ✈️
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-[10px] text-slate-400">
+                            {s.player.playingRole
+                              ? PLAYING_ROLE_LABELS[s.player.playingRole]
+                              : s.player.role}{' '}
+                            • OVR {s.player.ratings.overall}
+                          </div>
+                        </div>
+                      </div>
+                      <div
+                        className="flex shrink-0 gap-1"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDraftCap(pid);
+                            if (draftVc === pid) setDraftVc(null);
+                          }}
+                          className={`rounded px-2 py-1 text-[10px] font-bold ${
+                            draftCap === pid
+                              ? 'bg-amber-400 text-slate-950'
+                              : 'bg-slate-800 text-slate-400 hover:text-white'
+                          }`}
+                        >
+                          C
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDraftVc(pid);
+                            if (draftCap === pid) setDraftCap(null);
+                          }}
+                          className={`rounded px-2 py-1 text-[10px] font-bold ${
+                            draftVc === pid
+                              ? 'bg-sky-400 text-slate-950'
+                              : 'bg-slate-800 text-slate-400 hover:text-white'
+                          }`}
+                        >
+                          VC
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDraftWk(pid)}
+                          className={`rounded px-2 py-1 text-[10px] font-bold ${
+                            draftWk === pid
+                              ? 'bg-emerald-400 text-slate-950'
+                              : 'bg-slate-800 text-slate-400 hover:text-white'
+                          }`}
+                        >
+                          WK
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+
+                {(() => {
+                  const imp = draftImpact ? squadMap.get(draftImpact) : null;
+                  const isPicked = Boolean(draftImpact && swapPickId === draftImpact);
+                  return (
+                    <div
+                      onClick={() => {
+                        if (draftImpact) handleSwapTap(draftImpact);
+                      }}
+                      className={`mt-2 flex items-center justify-between gap-2 rounded-xl border px-3 py-2 transition ${
+                        draftImpact ? 'cursor-pointer' : ''
+                      } ${
+                        isPicked
+                          ? 'border-amber-400 bg-amber-500/15 ring-1 ring-amber-400/50'
+                          : 'border-sky-500/35 bg-sky-950/25 hover:border-sky-400/60'
+                      }`}
+                    >
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <span className="w-5 shrink-0 font-mono font-bold text-sky-400">
+                          12.
+                        </span>
+                        {imp ? (
+                          <div className="min-w-0">
+                            <div className="truncate font-semibold text-white">
+                              {imp.player.name}
+                              {imp.player.isOverseas && (
+                                <span className="ml-1 text-[10px] text-sky-400">
+                                  ✈️
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-[10px] text-slate-400">
+                              {imp.player.playingRole
+                                ? PLAYING_ROLE_LABELS[imp.player.playingRole]
+                                : imp.player.role}{' '}
+                              • OVR {imp.player.ratings.overall}
+                            </div>
+                          </div>
+                        ) : (
+                          <span className="text-slate-400">
+                            No Impact Sub — tap a Bench player
+                          </span>
+                        )}
+                      </div>
+                      <span className="shrink-0 rounded bg-sky-500/20 px-2 py-1 text-[10px] font-bold text-sky-300">
+                        IMP
+                      </span>
+                    </div>
+                  );
+                })()}
+              </div>
+
+              <div className="space-y-1.5 md:col-span-2">
+                <div className="mb-1 font-bold tracking-wider text-slate-400 uppercase">
+                  Bench ({benchSquad.length})
+                </div>
+                {benchSquad.length === 0 ? (
+                  <div className="rounded-xl border border-slate-800 bg-slate-950/40 p-3 text-slate-500">
+                    No bench players remaining.
+                  </div>
+                ) : (
+                  benchSquad.map((s) => {
+                    const isPicked = swapPickId === s.player.id;
+                    return (
+                      <button
+                        key={s.player.id}
+                        type="button"
+                        onClick={() => handleSwapTap(s.player.id)}
+                        className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition ${
+                          isPicked
+                            ? 'border-amber-400 bg-amber-500/15 ring-1 ring-amber-400/50'
+                            : swapPickId
+                              ? 'border-slate-700 bg-slate-950/60 hover:border-amber-400/60'
+                              : 'border-slate-800 bg-slate-950/60 hover:border-slate-600'
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <div className="truncate font-semibold text-white">
+                            {s.player.name}
+                            {s.player.isOverseas && (
+                              <span className="ml-1 text-[10px] text-sky-400">
+                                ✈️
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-[10px] text-slate-400">
+                            {s.player.playingRole
+                              ? PLAYING_ROLE_LABELS[s.player.playingRole]
+                              : s.player.role}{' '}
+                            • OVR {s.player.ratings.overall}
+                          </div>
+                        </div>
+                        <span className="shrink-0 font-mono text-[11px] font-bold text-amber-300">
+                          {formatINR(s.priceLakhs)}
+                        </span>
+                      </button>
+                    );
+                  })
+                )}
               </div>
 
               {lineupError && (
-                <p className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+                <p className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300 md:col-span-5">
                   {lineupError}
                 </p>
               )}
@@ -660,7 +849,8 @@ export default function PostAuctionView({
             </div>
           </div>
         </div>
-      )}
+        );
+      })()}
     </div>
   );
 }

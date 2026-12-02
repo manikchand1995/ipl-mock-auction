@@ -28,16 +28,36 @@ export class RoomManager {
   constructor(callbacks: EngineCallbacks) {
     this.callbacks = callbacks;
 
-    // Periodic cleanup of idle/completed rooms (> 2 hours idle)
+    // Periodic cleanup of abandoned (0 connected humans > 30m) and idle rooms (> 2h)
     const cleanupTimer = setInterval(() => {
-      const cutoff = Date.now() - 2 * 60 * 60 * 1000;
+      const now = Date.now();
+      const emptyCutoff = now - 30 * 60 * 1000;
+      const idleCutoff = now - 2 * 60 * 60 * 1000;
+      const activeCodes = new Set<string>();
+
       for (const [code, engine] of this.rooms.entries()) {
-        if (engine.lastActivityAt < cutoff) {
+        const hasConnectedHuman = Array.from(this.sessions.values()).some(
+          (s) => s.roomCode === code && s.socketId !== null
+        );
+        const expired = hasConnectedHuman
+          ? engine.lastActivityAt < idleCutoff
+          : engine.lastActivityAt < emptyCutoff;
+        if (expired) {
           engine.destroy();
           this.rooms.delete(code);
+        } else {
+          activeCodes.add(code);
         }
       }
-    }, 10 * 60 * 1000);
+
+      // Purge orphaned sessions whose room no longer exists
+      for (const [token, session] of this.sessions.entries()) {
+        if (!activeCodes.has(session.roomCode)) {
+          if (session.disconnectTimer) clearTimeout(session.disconnectTimer);
+          this.sessions.delete(token);
+        }
+      }
+    }, 5 * 60 * 1000);
     cleanupTimer.unref();
   }
 
