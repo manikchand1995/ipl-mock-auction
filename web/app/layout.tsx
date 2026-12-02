@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { Analytics } from '@vercel/analytics/next';
 import { ArrowUpRight, Linkedin, Sparkles } from 'lucide-react';
 import SupportButton from '@/components/SupportButton';
 import './globals.css';
@@ -75,6 +76,7 @@ export default function RootLayout({
             </div>
           </div>
         </footer>
+        <Analytics />
       </body>
     </html>
   );
