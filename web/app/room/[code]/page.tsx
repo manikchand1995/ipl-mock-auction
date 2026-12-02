@@ -145,6 +145,10 @@ export default function RoomPage() {
   if (needsJoinPrompt) {
     return (
       <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4">
+        <div className="mb-4 flex justify-end gap-2">
+          <RulesButton />
+          <ThemeToggle />
+        </div>
         <form
           onSubmit={handleJoinViaInvite}
           className="space-y-4 rounded-3xl border border-slate-800 bg-slate-900/90 p-6 shadow-2xl"
@@ -192,7 +196,11 @@ export default function RoomPage() {
 
   if (!state) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 text-sm text-slate-400">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 px-4 text-sm text-slate-400">
+        <div className="absolute top-4 right-4 flex items-center gap-2">
+          <RulesButton />
+          <ThemeToggle />
+        </div>
         <span>Connecting to IPL Auction Room {roomCode}...</span>
         <button
           type="button"
@@ -226,24 +234,26 @@ export default function RoomPage() {
   return (
     <div className="relative min-h-dvh pb-6">
       {/* Top Bar */}
-      <header className="safe-x sticky top-0 z-30 flex items-center justify-between border-b border-slate-800/80 bg-[#070b14]/90 py-2 backdrop-blur-md">
-        <div className="flex items-center gap-3">
+      <header className="safe-x sticky top-0 z-30 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 bg-[#070b14]/90 py-2 backdrop-blur-md">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           <button
             onClick={handleExitRoom}
-            className="flex items-center gap-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-xs font-semibold text-rose-300 transition hover:bg-rose-500/20 hover:text-rose-200"
+            className="flex shrink-0 items-center gap-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2 py-1 text-[11px] font-semibold text-rose-300 transition hover:bg-rose-500/20 hover:text-rose-200 sm:px-2.5 sm:py-1.5 sm:text-xs"
             title="Exit room (AI Bot will take over your franchise)"
           >
             <LogOut className="h-3.5 w-3.5" />
             <span>Exit Room</span>
           </button>
-          <span className="inline-flex items-center gap-2 text-sm font-black tracking-tight text-white">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/logos/ipl.png"
-              alt="IPL Logo"
-              className="h-5 w-auto object-contain"
-            />
-            <span>
+          <span className="inline-flex min-w-0 items-center gap-2 truncate text-xs font-black tracking-tight text-white sm:text-sm">
+            <span className="ipl-pill-badge inline-flex shrink-0 items-center rounded-full border border-amber-400/30 bg-slate-900/95 px-2 py-0.5">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/logos/ipl.png"
+                alt="IPL Logo"
+                className="h-4 w-auto object-contain sm:h-5"
+              />
+            </span>
+            <span className="truncate">
               IPL AUCTION{' '}
               <span className="font-mono text-amber-400">#{state.roomCode}</span>
             </span>

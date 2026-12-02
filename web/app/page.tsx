@@ -1,6 +1,6 @@
 'use client';
 
-import { Gavel, Users, Zap } from 'lucide-react';
+import { ChevronDown, Gavel, Users, Zap } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { IPL_FRANCHISES } from '@shared/constants';
@@ -144,19 +144,25 @@ export default function HomePage() {
               >
                 Preferred Franchise
               </label>
-              <select
-                id="home-preferred-franchise"
-                name="preferredFranchise"
-                value={selectedTeamId}
-                onChange={(e) => setSelectedTeamId(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 py-2.5 pr-8 pl-3.5 text-white focus:border-amber-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
-              >
-                {IPL_FRANCHISES.map((f) => (
-                  <option key={f.id} value={f.id}>
-                    {f.name} ({f.shortName}) — {f.homeGround.pitchLabel}
-                  </option>
-                ))}
-              </select>
+              <div className="relative">
+                <select
+                  id="home-preferred-franchise"
+                  name="preferredFranchise"
+                  value={selectedTeamId}
+                  onChange={(e) => setSelectedTeamId(e.target.value)}
+                  className="w-full appearance-none rounded-xl border border-slate-700 bg-slate-950 py-2.5 pr-10 pl-3.5 text-white focus:border-amber-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                >
+                  {IPL_FRANCHISES.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {f.name} ({f.shortName}) — {f.homeGround.pitchLabel}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-slate-400"
+                />
+              </div>
             </div>
 
             {(() => {
@@ -184,9 +190,9 @@ export default function HomePage() {
             })()}
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-400">
+              <div className="mb-1.5 block text-xs font-semibold text-slate-400">
                 Auction Format
-              </label>
+              </div>
               <div className="grid grid-cols-3 gap-2">
                 <button
                   type="button"

@@ -156,3 +156,9 @@ html.day-mode .footer-author-name {
   color: #92400e !important;
   -webkit-text-fill-color: #92400e !important;
 }
+
+html.day-mode .disabled\:bg-slate-800:disabled {
+  background-color: #e2e8f0 !important;
+  border-color: #cbd5e1 !important;
+  color: #64748b !important;
+}

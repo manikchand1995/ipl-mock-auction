@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, Copy, Eye, Play, Settings, Users, X } from 'lucide-react';
+import { Check, ChevronDown, Copy, Eye, Play, Settings, Users, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import {
   getIPL2027RetainedPriceLakhs,
@@ -171,7 +171,7 @@ export default function LobbyView({
                         : 'border-slate-800 bg-slate-900/70 hover:border-slate-600 hover:bg-slate-800/80'
                   }`}
                 >
-                  <div className="flex w-full items-center justify-between gap-2">
+                  <div className="flex w-full items-center justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-3">
                       <TeamLogo teamId={team.franchise.id} size={42} />
                       <div className="min-w-0">
@@ -189,11 +189,15 @@ export default function LobbyView({
                       <div className="font-mono text-xs font-bold text-amber-300">
                         {formatINR(team.remainingPurseLakhs)}
                       </div>
-                      {state.config.enableRetentionAndRTM && (
+                      {state.config.auctionFormat === 'MEGA_AUCTION' ? (
+                        <div className="text-[10px] text-sky-400">
+                          0–6 retentions • 6 RTM
+                        </div>
+                      ) : state.config.enableRetentionAndRTM ? (
                         <div className="text-[10px] text-emerald-400">
                           {(IPL_2027_RETAINED_NAMES[team.franchise.id] ?? []).length} retained
                         </div>
-                      )}
+                      ) : null}
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-1 border-t border-slate-800/80 pt-2 text-[11px] text-slate-400">
@@ -232,21 +236,27 @@ export default function LobbyView({
                     {formatINR(state.config.totalPurseLakhs)}
                   </span>
                 </label>
-                <select
-                  id="lobby-total-purse"
-                  name="totalPurseLakhs"
-                  disabled={!isHost}
-                  value={state.config.totalPurseLakhs}
-                  onChange={(e) =>
-                    onUpdateConfig({ totalPurseLakhs: Number(e.target.value) })
-                  }
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 py-2 pr-8 pl-3 text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 disabled:opacity-60"
-                >
+                <div className="relative">
+                  <select
+                    id="lobby-total-purse"
+                    name="totalPurseLakhs"
+                    disabled={!isHost}
+                    value={state.config.totalPurseLakhs}
+                    onChange={(e) =>
+                      onUpdateConfig({ totalPurseLakhs: Number(e.target.value) })
+                    }
+                    className="w-full appearance-none rounded-lg border border-slate-700 bg-slate-950 py-2 pr-10 pl-3 text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 disabled:opacity-60"
+                  >
                   <option value={9000}>₹90 Cr</option>
                   <option value={10000}>₹100 Cr (Classic)</option>
                   <option value={12000}>₹120 Cr (Standard)</option>
                   <option value={15000}>₹150 Cr (High Budget)</option>
                 </select>
+                <ChevronDown
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-slate-400"
+                />
+                </div>
               </div>
             )}
 
@@ -348,22 +358,28 @@ export default function LobbyView({
                 >
                   AI Difficulty
                 </label>
-                <select
-                  id="lobby-ai-difficulty"
-                  name="aiDifficulty"
-                  disabled={!isHost}
-                  value={state.config.aiDifficulty}
-                  onChange={(e) =>
-                    onUpdateConfig({
-                      aiDifficulty: e.target.value as RoomConfig['aiDifficulty'],
-                    })
-                  }
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 py-2 pr-8 pl-3 text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 disabled:opacity-60"
-                >
-                  <option value="CASUAL">Casual</option>
-                  <option value="COMPETITIVE">Competitive</option>
-                  <option value="SHARK">Shark</option>
-                </select>
+                <div className="relative">
+                  <select
+                    id="lobby-ai-difficulty"
+                    name="aiDifficulty"
+                    disabled={!isHost}
+                    value={state.config.aiDifficulty}
+                    onChange={(e) =>
+                      onUpdateConfig({
+                        aiDifficulty: e.target.value as RoomConfig['aiDifficulty'],
+                      })
+                    }
+                    className="w-full appearance-none rounded-lg border border-slate-700 bg-slate-950 py-2 pr-10 pl-3 text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 disabled:opacity-60"
+                  >
+                    <option value="CASUAL">Casual</option>
+                    <option value="COMPETITIVE">Competitive</option>
+                    <option value="SHARK">Shark</option>
+                  </select>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-slate-400"
+                  />
+                </div>
               </div>
             </div>
 
@@ -453,6 +469,7 @@ export default function LobbyView({
               <button
                 type="button"
                 onClick={() => setRetainedPreviewOpen(false)}
+                aria-label="Close retained squads"
                 className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
               >
                 <X className="h-5 w-5" />

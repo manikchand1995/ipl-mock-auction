@@ -407,18 +407,23 @@ export default function BroadcastStage({
                       ? player.stats.fc
                       : player.stats;
                 const isBowler = player.role === 'BOWL';
-                const thirdLabel = isBowler
+                const showEconomyInIPL =
+                  isBowler ||
+                  (statsTab === 'IPL' &&
+                    activeStats.strikeRate === undefined &&
+                    activeStats.economy !== undefined);
+                const thirdLabel = showEconomyInIPL
                   ? 'Economy'
                   : statsTab === 'IPL'
                     ? 'Strike Rate'
                     : 'Average';
-                const thirdVal = isBowler
-                  ? activeStats.economy ?? '-'
+                const thirdVal = showEconomyInIPL
+                  ? activeStats.economy ?? '—'
                   : statsTab === 'IPL'
-                    ? activeStats.strikeRate ?? '-'
+                    ? activeStats.strikeRate ?? '—'
                     : ('average' in activeStats ? activeStats.average : undefined) ??
                       activeStats.strikeRate ??
-                      '-';
+                      '—';
 
                 return (
                   <div className="grid grid-cols-3 gap-3 rounded-2xl border border-slate-800 bg-slate-950/60 p-3.5 text-center">

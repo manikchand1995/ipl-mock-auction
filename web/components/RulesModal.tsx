@@ -52,6 +52,13 @@ export default function RulesButton({ className = '' }: { className?: string }) 
                     franchises start with ₹120 Cr and 0 retained players — every
                     player goes under the hammer.
                   </li>
+                  <li>
+                    <strong className="text-white">Mega (RTM):</strong> Each
+                    franchise starts with ₹120 Cr and may retain up to 6 players
+                    (max 5 capped, max 2 uncapped) using official retention
+                    slabs; unused slots convert into Right-to-Match (RTM) cards
+                    with a one-shot counter-offer during live bidding.
+                  </li>
                 </ul>
               </div>
 
@@ -90,9 +97,19 @@ export default function RulesButton({ className = '' }: { className?: string }) 
                   </li>
                   <li>
                     <strong className="text-white">Possible XII:</strong> Picks
-                    your best balanced XI + specialist Impact Player (`IMP`),
-                    excluding Captain (`C`) and Vice-Captain (`VC`) from the sub
-                    role.
+                    your best balanced XI + specialist Impact Player (
+                    <code className="rounded bg-slate-800 px-1 py-0.5 text-[11px] font-bold text-amber-300">
+                      IMP
+                    </code>
+                    ), excluding Captain (
+                    <code className="rounded bg-slate-800 px-1 py-0.5 text-[11px] font-bold text-amber-300">
+                      C
+                    </code>
+                    ) and Vice-Captain (
+                    <code className="rounded bg-slate-800 px-1 py-0.5 text-[11px] font-bold text-amber-300">
+                      VC
+                    </code>
+                    ) from the sub role.
                   </li>
                   <li>
                     <strong className="text-white">IPL Season Sim:</strong>{' '}
