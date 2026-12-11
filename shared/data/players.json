@@ -11719,7 +11719,7 @@
     "bowlingStyle": "Right-arm fast-medium",
     "basePriceLakhs": 200,
     "set": "M1",
-    "previousTeamId": "csk",
+    "previousTeamId": null,
     "stats": {
       "matches": 45,
       "runs": 935,
@@ -11756,7 +11756,7 @@
     "bowlingStyle": "Right-arm offbreak",
     "basePriceLakhs": 200,
     "set": "AL1",
-    "previousTeamId": "rcb",
+    "previousTeamId": null,
     "stats": {
       "matches": 5,
       "runs": 58,
@@ -11861,7 +11861,7 @@
     "bowlingStyle": "Right-arm legbreak",
     "basePriceLakhs": 200,
     "set": "BA2",
-    "previousTeamId": "dc",
+    "previousTeamId": null,
     "stats": {
       "matches": 103,
       "runs": 2485,
@@ -11896,7 +11896,7 @@
     "bowlingStyle": "Slow left-arm orthodox",
     "basePriceLakhs": 150,
     "set": "AL2",
-    "previousTeamId": "kkr",
+    "previousTeamId": null,
     "stats": {
       "matches": 71,
       "runs": 793,
