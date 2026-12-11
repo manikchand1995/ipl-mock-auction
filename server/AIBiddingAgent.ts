@@ -14,14 +14,15 @@ export function computeAIMaxValuationLakhs(
   const maxLegal = getMaxAllowedBidLakhs(team, config);
   if (maxLegal < player.basePriceLakhs) return 0;
 
-  // Base valuation curve from player overall rating (70 -> ~1.5 Cr, 85 -> ~6.5 Cr, 95 -> ~18 Cr)
+  // Monotonic valuation curve from player overall rating:
+  // 70 -> 45L, 77 -> 150L, 78 -> 165L, 83 -> 450L, 88 -> 900L, 93 -> 1600L, 97 -> 2600L
   const rating = player.ratings.overall;
   let fairValue = player.basePriceLakhs;
   if (rating >= 93) fairValue = 1600 + (rating - 93) * 250;
   else if (rating >= 88) fairValue = 900 + (rating - 88) * 140;
   else if (rating >= 83) fairValue = 450 + (rating - 83) * 90;
-  else if (rating >= 78) fairValue = 150 + (rating - 78) * 55;
-  else fairValue = Math.max(player.basePriceLakhs, 50 + (rating - 70) * 15);
+  else if (rating >= 78) fairValue = 165 + (rating - 78) * 57;
+  else fairValue = Math.max(30, 45 + (rating - 70) * 15);
 
   // Role & bowling-type counts
   const wkCount = team.squad.filter((s) => s.player.role === 'WK').length;
@@ -102,6 +103,32 @@ export function computeAIMaxValuationLakhs(
   const avgPursePerSlot = team.remainingPurseLakhs / slotsLeft;
   const purseFactor = Math.min(1.4, Math.max(0.52, avgPursePerSlot / 650));
 
+  // Real-time IPL scarcity: capped Indian core commands a premium; overseas slots taper as quota fills
+  const overseasCount = team.squad.filter((s) => s.player.isOverseas).length;
+  let marketScarcityMultiplier = 1.0;
+  if (!player.isOverseas) {
+    if (!player.isUncapped && rating >= 82) {
+      marketScarcityMultiplier =
+        player.role === 'BOWL' || player.role === 'WK' || player.role === 'AR'
+          ? 1.24
+          : 1.16;
+    } else if (player.isUncapped && rating >= 80) {
+      marketScarcityMultiplier = 1.18; // Breakout uncapped Indian stars draw heavy bidding
+    }
+  } else {
+    if (overseasCount >= 7) marketScarcityMultiplier = 0.45;
+    else if (overseasCount >= 6) marketScarcityMultiplier = 0.68;
+    else if (overseasCount >= 5) marketScarcityMultiplier = 0.86;
+  }
+
+  // Mini-auction marquee demand: flush teams bid aggressively for scarce top unretained stars
+  const isMiniAuction =
+    (config.auctionFormat ??
+      (config.enableRetentionAndRTM ? 'OFFICIAL_2027' : 'FRESH')) ===
+    'OFFICIAL_2027';
+  const marqueeBoost =
+    isMiniAuction && avgPursePerSlot >= 800 && rating >= 85 ? 1.22 : 1.0;
+
   // Distinct personality multipliers so some AI bots build powerhouses and others gamble/underbid
   let personalityMultiplier = 1.0;
   if (team.aiPersonality === 'aggressive') personalityMultiplier = 1.24;
@@ -125,15 +152,22 @@ export function computeAIMaxValuationLakhs(
     21;
   const jitter = 0.9 + seed * 0.01; // 0.90 to 1.10
 
-  const valuation = Math.round(
+  let valuation = Math.round(
     fairValue *
       roleMultiplier *
       homeFitMultiplier *
+      marketScarcityMultiplier *
+      marqueeBoost *
       personalityMultiplier *
       difficultyMultiplier *
       purseFactor *
       jitter
   );
+
+  // Prevent high-base, low-OVR (<81) overseas players from being overbid above base price
+  if (player.isOverseas && rating < 81 && player.basePriceLakhs >= 150) {
+    valuation = overseasCount >= 5 ? 0 : Math.min(valuation, player.basePriceLakhs + 25);
+  }
 
   // Round to nearest 5L
   const rounded = Math.round(valuation / 5) * 5;
