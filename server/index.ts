@@ -2,7 +2,10 @@ import cors from 'cors';
 import express from 'express';
 import http from 'http';
 import { Server } from 'socket.io';
+import { v4 as uuidv4 } from 'uuid';
 import { JoinSessionResponse, RoomConfig } from '../shared/types';
+import { createMcpHandler } from './mcpHandler';
+import { createRestApiRouter } from './restApi';
 import { RoomManager } from './RoomManager';
 
 const PORT = Number(process.env.PORT ?? 4000);
@@ -32,6 +35,18 @@ const roomManager = new RoomManager({
     io.to(roomCode).emit('floatingReaction', reaction);
   },
 });
+
+const emitReaction = (roomCode: string, emoji: string, senderName: string) => {
+  io.to(roomCode).emit('floatingReaction', {
+    id: uuidv4(),
+    emoji,
+    senderName,
+    timestamp: Date.now(),
+  });
+};
+
+app.use('/api', createRestApiRouter(roomManager, emitReaction));
+app.post('/mcp', createMcpHandler(roomManager, emitReaction));
 
 io.on('connection', (socket) => {
   socket.on(

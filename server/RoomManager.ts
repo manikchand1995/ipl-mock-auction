@@ -96,10 +96,18 @@ export class RoomManager {
     return this.rooms.get(roomCode.toUpperCase());
   }
 
+  public getRoomCount(): number {
+    return this.rooms.size;
+  }
+
+  public getSessionByToken(playerToken: string): PlayerSession | undefined {
+    return this.sessions.get(playerToken);
+  }
+
   public joinRoom(
     roomCode: string,
     displayName: string,
-    socketId: string
+    socketId: string | null
   ):
     | { ok: true; engine: AuctionEngine; session: PlayerSession }
     | { ok: false; error: string } {
@@ -153,8 +161,8 @@ export class RoomManager {
     return undefined;
   }
 
-  public leaveRoom(socketId: string): void {
-    const session = this.getSessionBySocket(socketId);
+  public leaveRoomByToken(playerToken: string): void {
+    const session = this.sessions.get(playerToken);
     if (!session) return;
 
     if (session.disconnectTimer) {
@@ -178,6 +186,12 @@ export class RoomManager {
       engine.addSystemMessage(`${session.displayName} exited the room.`);
     }
     this.callbacks.onStateChange(engine.roomCode, engine.getPublicState());
+  }
+
+  public leaveRoom(socketId: string): void {
+    const session = this.getSessionBySocket(socketId);
+    if (!session) return;
+    this.leaveRoomByToken(session.playerToken);
   }
 
   private transferHostIfNeeded(engine: AuctionEngine, departingToken: string): void {

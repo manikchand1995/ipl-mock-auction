@@ -36,6 +36,7 @@ import {
   shouldAIBid,
   shouldAIUseRTM,
 } from './AIBiddingAgent';
+import { evaluateLotWithLLM } from './LLMStrategist';
 import { simulateIPLSeason } from './SeasonSimulator';
 import { gradeTeamSquad } from './SquadGrader';
 
@@ -76,6 +77,10 @@ export class AuctionEngine {
   private tickInterval: NodeJS.Timeout | null = null;
   private aiTimeout: NodeJS.Timeout | null = null;
   private phaseTimeout: NodeJS.Timeout | null = null;
+  private lotStrategyMultipliers: Record<string, number> = {};
+  private lotStrategyReasons: Record<string, string> = {};
+  private lotBidBanterSent = false;
+  private recentScoutReasons: string[] = [];
   private callbacks: EngineCallbacks;
   public lastActivityAt = Date.now();
 
@@ -591,9 +596,140 @@ export class AuctionEngine {
       ? Math.max(5, Math.floor(this.config.bidTimerSeconds * 0.7))
       : this.config.bidTimerSeconds;
     this.timerEndsAt = Date.now() + durationSec * 1000;
+    this.lotStrategyMultipliers = {};
+    this.lotStrategyReasons = {};
+    this.lotBidBanterSent = false;
 
     this.emitState();
     this.scheduleNextAIBid();
+    this.requestLLMLotStrategy(nextPlayer);
+  }
+
+  private requestLLMLotStrategy(player: Player): void {
+    const aiTeams = Object.values(this.teams).filter(
+      (t) => t.ownerType === 'AI'
+    );
+    if (aiTeams.length === 0) return;
+    if (player.isUncapped && player.ratings.overall < 80) return;
+
+    const lotPlayerId = player.id;
+    void evaluateLotWithLLM(player, aiTeams, this.config).then((res) => {
+      if (!res || this.phase !== 'BIDDING' || this.currentLot?.player.id !== lotPlayerId) {
+        return;
+      }
+      const nextMultipliers: Record<string, number> = {};
+      const nextReasons: Record<string, string> = {};
+      const logNotes: string[] = [];
+      let bestPick: { teamId: string; reason: string; score: number } | null =
+        null;
+
+      for (const [teamId, d] of Object.entries(res.decisions)) {
+        nextMultipliers[teamId] = d.multiplier;
+        if (d.reason) {
+          nextReasons[teamId] = d.reason;
+          logNotes.push(`${teamId.toUpperCase()}: ${d.reason}`);
+          const conviction = Math.abs(d.multiplier - 1);
+          const dedupeKey = `${teamId}:${d.reason.toLowerCase()}`;
+          if (
+            !this.recentScoutReasons.includes(dedupeKey) &&
+            (!bestPick || conviction > bestPick.score)
+          ) {
+            bestPick = { teamId, reason: d.reason, score: conviction };
+          }
+        }
+      }
+
+      this.lotStrategyMultipliers = nextMultipliers;
+      this.lotStrategyReasons = nextReasons;
+
+      if (logNotes.length > 0) {
+        console.log(
+          `[LLMStrategist] ${player.name} (${res.provider}): ${logNotes.join(' | ')}`
+        );
+      }
+
+      if (bestPick) {
+        const team = this.teams[bestPick.teamId];
+        if (team) {
+          const dedupeKey = `${bestPick.teamId}:${bestPick.reason.toLowerCase()}`;
+          this.recentScoutReasons.push(dedupeKey);
+          if (this.recentScoutReasons.length > 8) {
+            this.recentScoutReasons.shift();
+          }
+          this.chatMessages.push({
+            id: uuidv4(),
+            senderName: 'War Room',
+            teamShortName: team.franchise.shortName,
+            text: `${bestPick.reason} — ${player.name}`,
+            timestamp: Date.now(),
+          });
+          this.emitState();
+        }
+      }
+    });
+  }
+
+  private emitAIRectionAndBanter(
+    team: TeamState,
+    event: 'BID' | 'SOLD' | 'RTM',
+    player: Player,
+    priceLakhs: number
+  ): void {
+    if (team.ownerType !== 'AI' || process.env.NODE_ENV === 'test') return;
+    const sender = `${team.franchise.shortName} (AI)`;
+
+    if (event === 'BID') {
+      if (priceLakhs >= 600 && Math.random() < 0.18) {
+        const emojis = ['🔥', '🔨', '💰', '👀'];
+        this.callbacks.onReaction(this.roomCode, {
+          id: uuidv4(),
+          emoji: emojis[Math.floor(Math.random() * emojis.length)],
+          senderName: sender,
+          timestamp: Date.now(),
+        });
+      }
+      if (!this.lotBidBanterSent && priceLakhs >= 1000 && Math.random() < 0.25) {
+        this.lotBidBanterSent = true;
+        const lines = [
+          `Not backing down on ${player.name} 🔥`,
+          `We need ${player.name} in our XI!`,
+          `Testing rival purses on ${player.name} 💰`,
+        ];
+        this.chatMessages.push({
+          id: uuidv4(),
+          senderName: 'War Room',
+          teamShortName: team.franchise.shortName,
+          text: lines[Math.floor(Math.random() * lines.length)],
+          timestamp: Date.now(),
+        });
+      }
+      return;
+    }
+
+    if (event === 'RTM' || (priceLakhs >= 500 && Math.random() < 0.35)) {
+      const emojis = event === 'RTM' ? ['🏆', '🔥', '🃏'] : ['🎉', '🔥', '💪', '🏏'];
+      this.callbacks.onReaction(this.roomCode, {
+        id: uuidv4(),
+        emoji: emojis[Math.floor(Math.random() * emojis.length)],
+        senderName: sender,
+        timestamp: Date.now(),
+      });
+      const llmNote = this.lotStrategyReasons[team.franchise.id];
+      const text = llmNote
+        ? `${llmNote} — welcome ${player.name}!`
+        : event === 'RTM'
+          ? `RTM card used! ${player.name} stays with ${team.franchise.shortName} 🏆`
+          : priceLakhs >= 1000
+            ? `Big signing! Welcome to ${team.franchise.shortName}, ${player.name} 🔥`
+            : `Smart pick at ${formatINR(priceLakhs)} — welcome ${player.name}!`;
+      this.chatMessages.push({
+        id: uuidv4(),
+        senderName: 'War Room',
+        teamShortName: team.franchise.shortName,
+        text,
+        timestamp: Date.now(),
+      });
+    }
   }
 
   private scheduleNextAIBid(): void {
@@ -608,7 +744,14 @@ export class AuctionEngine {
     );
 
     const interestedAI = Object.values(this.teams).filter((team) =>
-      shouldAIBid(team, lot.player, nextBid, lot.highestBidderTeamId, this.config)
+      shouldAIBid(
+        team,
+        lot.player,
+        nextBid,
+        lot.highestBidderTeamId,
+        this.config,
+        this.lotStrategyMultipliers[team.franchise.id] ?? 1.0
+      )
     );
 
     if (interestedAI.length === 0) return;
@@ -658,6 +801,9 @@ export class AuctionEngine {
 
     this.currentLot.currentBidLakhs = bidAmount;
     this.currentLot.highestBidderTeamId = teamId;
+    if (isAI) {
+      this.emitAIRectionAndBanter(team, 'BID', this.currentLot.player, bidAmount);
+    }
     this.currentLot.bidHistory.unshift({
       teamId,
       teamShortName: team.franchise.shortName,
@@ -866,6 +1012,14 @@ export class AuctionEngine {
         via === 'RTM' ? ' (via RTM!)' : '!'
       }`
     );
+    if (team.ownerType === 'AI') {
+      this.emitAIRectionAndBanter(
+        team,
+        via === 'RTM' ? 'RTM' : 'SOLD',
+        player,
+        priceLakhs
+      );
+    }
     this.emitState();
 
     this.phaseTimeout = setTimeout(() => {
@@ -926,28 +1080,15 @@ export class AuctionEngine {
 
     if (aiCandidates.length > 0) {
       const top = aiCandidates[0];
-      let finalPrice = minNext;
-
-      if (aiCandidates.length > 1) {
-        const secondMax = aiCandidates[1].maxVal;
-        const step = getBidIncrementLakhs(secondMax);
-        finalPrice = Math.min(top.maxVal, Math.max(minNext, secondMax + step));
-      }
-
-      // If another team already held a higher/equal bid, beat it by one increment if affordable
-      if (lot.highestBidderTeamId && finalPrice <= lot.currentBidLakhs) {
-        finalPrice = Math.min(
-          top.maxVal,
-          lot.currentBidLakhs + getBidIncrementLakhs(lot.currentBidLakhs)
-        );
-      }
-
-      finalPrice = Math.min(
-        getMaxAllowedBidLakhs(top.team, this.config),
-        Math.max(minNext, Math.round(finalPrice / 5) * 5)
+      const legalCap = Math.min(
+        top.maxVal,
+        getMaxAllowedBidLakhs(top.team, this.config)
       );
+      const secondMax = aiCandidates.length > 1 ? aiCandidates[1].maxVal : null;
+      const finalPrice = this.stepToValidBidSlabLakhs(minNext, legalCap, secondMax);
 
       if (
+        finalPrice <= legalCap &&
         validateBid(top.team, player, finalPrice, lot.highestBidderTeamId, this.config).valid
       ) {
         lot.currentBidLakhs = finalPrice;
@@ -964,6 +1105,24 @@ export class AuctionEngine {
 
     this.timerEndsAt = Date.now();
     this.handleBiddingTimerExpired();
+  }
+
+  private stepToValidBidSlabLakhs(
+    minNext: number,
+    legalCap: number,
+    secondMax: number | null
+  ): number {
+    let bidPrice = minNext;
+    if (secondMax !== null && legalCap >= minNext) {
+      let steps = 0;
+      while (bidPrice <= secondMax && steps < 200) {
+        const nextStep = bidPrice + getBidIncrementLakhs(bidPrice);
+        if (nextStep > legalCap) break;
+        bidPrice = nextStep;
+        steps++;
+      }
+    }
+    return bidPrice;
   }
 
   public skipMultipleLots(
@@ -1003,23 +1162,22 @@ export class AuctionEngine {
 
       if (aiCandidates.length > 0) {
         const top = aiCandidates[0];
-        let bidPrice = minNext;
-        if (aiCandidates.length > 1) {
-          const secondMax = aiCandidates[1].maxVal;
-          const step = getBidIncrementLakhs(secondMax);
-          bidPrice = Math.min(top.maxVal, Math.max(minNext, secondMax + step));
-        }
-        if (startHighestTeamId && bidPrice <= startBidLakhs) {
-          bidPrice = Math.min(
-            top.maxVal,
-            startBidLakhs + getBidIncrementLakhs(startBidLakhs)
-          );
-        }
-        bidPrice = Math.min(
-          getMaxAllowedBidLakhs(top.team, this.config),
-          Math.max(minNext, Math.round(bidPrice / 5) * 5)
+        const legalCap = Math.min(
+          top.maxVal,
+          getMaxAllowedBidLakhs(top.team, this.config)
         );
-        if (validateBid(top.team, player, bidPrice, startHighestTeamId, this.config).valid) {
+        let bidPrice = minNext;
+        if (aiCandidates.length > 1 && legalCap >= minNext) {
+          const secondMax = aiCandidates[1].maxVal;
+          let steps = 0;
+          while (bidPrice <= secondMax && steps < 200) {
+            const nextStep = bidPrice + getBidIncrementLakhs(bidPrice);
+            if (nextStep > legalCap) break;
+            bidPrice = nextStep;
+            steps++;
+          }
+        }
+        if (bidPrice <= legalCap && validateBid(top.team, player, bidPrice, startHighestTeamId, this.config).valid) {
           winnerTeamId = top.team.franchise.id;
           finalPrice = bidPrice;
         }
@@ -1347,15 +1505,14 @@ export class AuctionEngine {
         }
 
         const top = candidates[0];
-        let finalPrice = player.basePriceLakhs;
-        if (candidates.length > 1) {
-          const secondMax = candidates[1].maxVal;
-          const step = getBidIncrementLakhs(secondMax);
-          finalPrice = Math.min(top.maxVal, secondMax + step);
-        }
-        finalPrice = Math.min(
-          getMaxAllowedBidLakhs(top.team, this.config),
-          Math.max(player.basePriceLakhs, Math.round(finalPrice / 5) * 5)
+        const legalCap = Math.min(
+          top.maxVal,
+          getMaxAllowedBidLakhs(top.team, this.config)
+        );
+        const secondMax = candidates.length > 1 ? candidates[1].maxVal : null;
+        const finalPrice = Math.min(
+          legalCap,
+          this.stepToValidBidSlabLakhs(player.basePriceLakhs, legalCap, secondMax)
         );
 
         let winnerTeam = top.team;

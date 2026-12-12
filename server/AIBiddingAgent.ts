@@ -9,7 +9,8 @@ import { Player, RoomConfig, TeamState } from '../shared/types';
 export function computeAIMaxValuationLakhs(
   team: TeamState,
   player: Player,
-  config: RoomConfig
+  config: RoomConfig,
+  llmMultiplier = 1.0
 ): number {
   const maxLegal = getMaxAllowedBidLakhs(team, config);
   if (maxLegal < player.basePriceLakhs) return 0;
@@ -161,7 +162,8 @@ export function computeAIMaxValuationLakhs(
       personalityMultiplier *
       difficultyMultiplier *
       purseFactor *
-      jitter
+      jitter *
+      Math.max(0.65, Math.min(1.45, llmMultiplier))
   );
 
   // Prevent high-base, low-OVR (<81) overseas players from being overbid above base price
@@ -179,13 +181,14 @@ export function shouldAIBid(
   player: Player,
   nextBidLakhs: number,
   highestBidderTeamId: string | null,
-  config: RoomConfig
+  config: RoomConfig,
+  llmMultiplier = 1.0
 ): boolean {
   if (team.ownerType !== 'AI') return false;
   const check = validateBid(team, player, nextBidLakhs, highestBidderTeamId, config);
   if (!check.valid) return false;
 
-  const maxVal = computeAIMaxValuationLakhs(team, player, config);
+  const maxVal = computeAIMaxValuationLakhs(team, player, config, llmMultiplier);
   return nextBidLakhs <= maxVal;
 }
 
