@@ -106,6 +106,8 @@ export function computeAIMaxValuationLakhs(
 
   // Real-time IPL scarcity: capped Indian core commands a premium; overseas slots taper as quota fills
   const overseasCount = team.squad.filter((s) => s.player.isOverseas).length;
+  const osPureSpinner =
+    player.isOverseas && player.role === 'BOWL' && playerIsSpinner && rating < 90;
   let marketScarcityMultiplier = 1.0;
   if (!player.isOverseas) {
     if (!player.isUncapped && rating >= 82) {
@@ -120,6 +122,7 @@ export function computeAIMaxValuationLakhs(
     if (overseasCount >= 7) marketScarcityMultiplier = 0.45;
     else if (overseasCount >= 6) marketScarcityMultiplier = 0.68;
     else if (overseasCount >= 5) marketScarcityMultiplier = 0.86;
+    if (osPureSpinner) marketScarcityMultiplier *= 0.52;
   }
 
   // Mini-auction marquee demand: flush teams bid aggressively for scarce top unretained stars
@@ -128,7 +131,9 @@ export function computeAIMaxValuationLakhs(
       (config.enableRetentionAndRTM ? 'OFFICIAL_2027' : 'FRESH')) ===
     'OFFICIAL_2027';
   const marqueeBoost =
-    isMiniAuction && avgPursePerSlot >= 800 && rating >= 85 ? 1.22 : 1.0;
+    isMiniAuction && avgPursePerSlot >= 800 && rating >= 86 && !osPureSpinner
+      ? 1.22
+      : 1.0;
 
   // Distinct personality multipliers so some AI bots build powerhouses and others gamble/underbid
   let personalityMultiplier = 1.0;
@@ -169,6 +174,10 @@ export function computeAIMaxValuationLakhs(
   // Prevent high-base, low-OVR (<81) overseas players from being overbid above base price
   if (player.isOverseas && rating < 81 && player.basePriceLakhs >= 150) {
     valuation = overseasCount >= 5 ? 0 : Math.min(valuation, player.basePriceLakhs + 25);
+  }
+  // Cap pure overseas spinners (<90 OVR) realistically (~₹6 Cr max)
+  if (osPureSpinner) {
+    valuation = Math.min(valuation, 600);
   }
 
   // Round to nearest 5L

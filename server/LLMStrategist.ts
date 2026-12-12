@@ -1,4 +1,11 @@
-import { Player, RoomConfig, TeamState } from '../shared/types';
+import { FRANCHISE_AUCTION_PERSONAS } from '../shared/constants';
+import {
+  Player,
+  RoomConfig,
+  SeasonSimulationResult,
+  TeamGrade,
+  TeamState,
+} from '../shared/types';
 
 export interface TeamLotDecision {
   multiplier: number; // 0.65 to 1.45
@@ -49,7 +56,8 @@ function buildPrompt(player: Player, aiTeams: TeamState[], config: RoomConfig): 
     const bowls = t.squad.filter((s) => s.player.role === 'BOWL').length;
     const ars = t.squad.filter((s) => s.player.role === 'AR').length;
     const os = t.squad.filter((s) => s.player.isOverseas).length;
-    return `${t.franchise.id.toLowerCase()}: purse=${t.remainingPurseLakhs}L, squad=${t.squad.length}/${config.minSquadSize}, WK=${wks}, BOWL=${bowls}, AR=${ars}, OS=${os}/${config.maxOverseas}, style=${t.aiPersonality}`;
+    const persona = FRANCHISE_AUCTION_PERSONAS[t.franchise.id] ?? t.aiPersonality;
+    return `${t.franchise.id.toLowerCase()}: purse=${t.remainingPurseLakhs}L, squad=${t.squad.length}/${config.minSquadSize}, WK=${wks}, BOWL=${bowls}, AR=${ars}, OS=${os}/${config.maxOverseas} | Persona: ${persona}`;
   });
 
   return [
@@ -210,4 +218,150 @@ export async function evaluateLotWithLLM(
   }
 
   return null;
+}
+
+async function generateShortTextWithLLM(
+  prompt: string
+): Promise<{ provider: string; text: string } | null> {
+  if (
+    process.env.NODE_ENV === 'test' ||
+    process.env.npm_lifecycle_event === 'test' ||
+    process.env.ENABLE_LLM_AI === 'false'
+  ) {
+    return null;
+  }
+
+  const ollamaModel = await resolveOllamaModel();
+  if (ollamaModel) {
+    try {
+      const res = await fetch(`${OLLAMA_BASE}/api/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: ollamaModel,
+          stream: false,
+          keep_alive: '10m',
+          options: { num_predict: 110, temperature: 0.5 },
+          messages: [{ role: 'user', content: prompt }],
+        }),
+        signal: AbortSignal.timeout(6000),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { message?: { content?: string } };
+        const text = (data.message?.content || '').trim().replace(/^["']|["']$/g, '');
+        if (text) return { provider: `ollama:${ollamaModel}`, text: text.slice(0, 280) };
+      }
+    } catch {
+      // Fall through
+    }
+  }
+
+  const groqKey = process.env.GROQ_API_KEY;
+  if (groqKey) {
+    try {
+      const model = process.env.GROQ_MODEL || 'llama-3.1-8b-instant';
+      const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${groqKey}`,
+        },
+        body: JSON.stringify({
+          model,
+          temperature: 0.5,
+          max_tokens: 110,
+          messages: [{ role: 'user', content: prompt }],
+        }),
+        signal: AbortSignal.timeout(3000),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as {
+          choices?: Array<{ message?: { content?: string } }>;
+        };
+        const text = (data.choices?.[0]?.message?.content || '').trim();
+        if (text) return { provider: `groq:${model}`, text: text.slice(0, 280) };
+      }
+    } catch {
+      // Fall through
+    }
+  }
+
+  const geminiKey = process.env.GEMINI_API_KEY;
+  if (geminiKey) {
+    try {
+      const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiKey}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.5, maxOutputTokens: 110 },
+          }),
+          signal: AbortSignal.timeout(3000),
+        }
+      );
+      if (res.ok) {
+        const data = (await res.json()) as {
+          candidates?: Array<{
+            content?: { parts?: Array<{ text?: string }> };
+          }>;
+        };
+        const text = (data.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+        if (text) return { provider: `gemini:${model}`, text: text.slice(0, 280) };
+      }
+    } catch {
+      // Fall through
+    }
+  }
+
+  return null;
+}
+
+export async function generateAuctionRecapWithLLM(
+  teams: Record<string, TeamState>,
+  grades: Record<string, TeamGrade>
+): Promise<string | null> {
+  const ranked = Object.values(teams)
+    .map((t) => ({
+      name: t.franchise.shortName,
+      grade: grades[t.franchise.id]?.grade ?? '-',
+      score: grades[t.franchise.id]?.overallScore ?? 0,
+      bestBuy: grades[t.franchise.id]?.bestValueBuy?.player.name ?? 'none',
+    }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 4);
+
+  const summary = ranked
+    .map((r, i) => `#${i + 1} ${r.name}: ${r.grade} (${r.score}/100, steal: ${r.bestBuy})`)
+    .join('; ');
+
+  const res = await generateShortTextWithLLM(
+    `You are a crisp IPL broadcast pundit. In 1-2 punchy sentences (max 38 words), give an instant post-auction verdict on these top squads: ${summary}. No hashtags, no quotes.`
+  );
+  return res?.text ?? null;
+}
+
+export async function generateSeasonRecapWithLLM(
+  season: SeasonSimulationResult,
+  teams: Record<string, TeamState>
+): Promise<string | null> {
+  const champ = teams[season.championTeamId]?.franchise.shortName ?? season.championTeamId;
+  const runner = teams[season.runnerUpTeamId]?.franchise.shortName ?? season.runnerUpTeamId;
+  const topBatter = [...season.playerStats].sort((a, b) => b.runs - a.runs)[0];
+  const topBowler = [...season.playerStats].sort(
+    (a, b) => b.wickets - a.wickets
+  )[0];
+  const orange = topBatter
+    ? `${topBatter.name} (${topBatter.runs} runs)`
+    : 'N/A';
+  const purple = topBowler
+    ? `${topBowler.name} (${topBowler.wickets} wkts)`
+    : 'N/A';
+
+  const res = await generateShortTextWithLLM(
+    `You are a crisp IPL broadcast commentator. In 1-2 punchy sentences (max 38 words), recap this simulated IPL season: Champion=${champ}, Runner-up=${runner}, Orange Cap=${orange}, Purple Cap=${purple}, MVP=${season.mvpText}. No hashtags, no quotes.`
+  );
+  return res?.text ?? null;
 }

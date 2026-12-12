@@ -36,7 +36,11 @@ import {
   shouldAIBid,
   shouldAIUseRTM,
 } from './AIBiddingAgent';
-import { evaluateLotWithLLM } from './LLMStrategist';
+import {
+  evaluateLotWithLLM,
+  generateAuctionRecapWithLLM,
+  generateSeasonRecapWithLLM,
+} from './LLMStrategist';
 import { simulateIPLSeason } from './SeasonSimulator';
 import { gradeTeamSquad } from './SquadGrader';
 
@@ -1064,19 +1068,30 @@ export class AuctionEngine {
       player.basePriceLakhs
     );
 
-    // Simulate bidding for this single player across all AI teams (excluding requester)
-    const aiCandidates = Object.values(this.teams)
-      .filter((team) => {
-        if (team.ownerType !== 'AI') return false;
-        if (requesterTeamId && team.franchise.id === requesterTeamId) return false;
-        return validateBid(team, player, minNext, lot.highestBidderTeamId, this.config).valid;
-      })
-      .map((team) => ({
-        team,
-        maxVal: computeAIMaxValuationLakhs(team, player, this.config),
-      }))
-      .filter((c) => c.maxVal >= minNext)
-      .sort((a, b) => b.maxVal - a.maxVal);
+    // Simulate bidding for this single player across all AI teams (excluding requester).
+    // If all rival slots are occupied by external REST/MCP agents (0 built-in AI teams),
+    // simulate across all other teams except the requester so Skip never leaves lots stuck UNSOLD.
+    const filterEligible = (aiOnly: boolean) =>
+      Object.values(this.teams)
+        .filter((team) => {
+          if (aiOnly && team.ownerType !== 'AI') return false;
+          if (requesterTeamId && team.franchise.id === requesterTeamId) return false;
+          return validateBid(team, player, minNext, lot.highestBidderTeamId, this.config).valid;
+        })
+        .map((team) => ({
+          team,
+          maxVal: computeAIMaxValuationLakhs(team, player, this.config),
+        }))
+        .filter((c) => c.maxVal >= minNext)
+        .sort((a, b) => b.maxVal - a.maxVal);
+
+    let aiCandidates = filterEligible(true);
+    const hasBuiltInAI = Object.values(this.teams).some(
+      (t) => t.ownerType === 'AI' && t.franchise.id !== requesterTeamId
+    );
+    if (!hasBuiltInAI && aiCandidates.length === 0) {
+      aiCandidates = filterEligible(false);
+    }
 
     if (aiCandidates.length > 0) {
       const top = aiCandidates[0];
@@ -1285,6 +1300,19 @@ export class AuctionEngine {
     this.grades = grades;
     this.addSystemMessage('Auction COMPLETED! Check out the squad grades & Playing XIs.');
     this.emitState();
+
+    void generateAuctionRecapWithLLM(this.teams, grades).then((recap) => {
+      if (!recap || this.phase !== 'COMPLETED') return;
+      this.chatMessages.push({
+        id: uuidv4(),
+        senderName: 'Auction Pundit',
+        teamShortName: null,
+        text: recap,
+        timestamp: Date.now(),
+        isSystem: true,
+      });
+      this.emitState();
+    });
   }
 
   private autoFillMinimumSquads(): void {
@@ -1460,6 +1488,20 @@ export class AuctionEngine {
       `IPL Season Simulated! ${champ.franchise.name} won the championship!`
     );
     this.emitState();
+
+    const seasonSnapshot = this.seasonResult;
+    void generateSeasonRecapWithLLM(seasonSnapshot, this.teams).then((recap) => {
+      if (!recap || this.seasonResult !== seasonSnapshot) return;
+      this.chatMessages.push({
+        id: uuidv4(),
+        senderName: 'Season Pundit',
+        teamShortName: null,
+        text: recap,
+        timestamp: Date.now(),
+        isSystem: true,
+      });
+      this.emitState();
+    });
   }
 
   public simulateRemainingAuction(): void {

@@ -740,3 +740,16 @@ export const CAPTAINCY_PEDIGREE: Record<string, number> = {
   'mohammed siraj': 64,
   'arshdeep singh': 64,
 };
+
+export const FRANCHISE_AUCTION_PERSONAS: Record<string, string> = {
+  csk: 'Calm, methodical strategists. Value stability, proven experience, role-fit utility players, and spin-bowling all-rounders for Chepauk. Avoid panic bidding.',
+  mi: 'Ambitious core-first scouts. Protect Indian nucleus, invest aggressively in generational talent, death-overs pacers, and finishers.',
+  rcb: 'High-energy star chasers. Love marquee batting firepower and crowd-pullers, now balancing with reliable death bowlers and Indian finishers.',
+  kkr: 'Calculated risk-takers. Favor mystery spinners, X-factor power-hitters, versatile match-winners, and bold bids on players fitting Eden Gardens.',
+  srh: 'Disciplined blueprint builders. Prioritize express pace, suffocating spin, and ultra-aggressive modern powerplay batters; avoid noisy emotional wars.',
+  dc: 'Youth-focused modern developers. Target high-ceiling Indian prodigies, dynamic anchors, explosive middle-order hitters, and variation bowlers.',
+  pbks: 'Fearless wildcard rebuilders. Often flush with purse; willing to trigger blockbuster wars for marquee leaders, explosive batters, and aggressive quicks.',
+  gt: 'Clinical, calm pragmatists. Avoid emotional bidding; prize multi-dimensional all-rounders and structured, phase-specific value pieces.',
+  lsg: 'Meticulous role-driven blueprint. Target strict functional slots (powerplay enforcers, middle-order anchors, death specialists) with financial muscle.',
+  rr: 'Moneyball analytics hunters. Uncover undervalued domestic gems, unconventional talents, and high-utility steals while saving purse for core anchors.',
+};
