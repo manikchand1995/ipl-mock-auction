@@ -320,8 +320,37 @@ function getScarcityHint(state, allPlayers, player) {
   return `Supply: ${peers.length} more 82+ ${tag} ${player.role}s upcoming.`;
 }
 
-function buildValidLineupFromSquad(squad, preferredCap, preferredVc, preferredWk, preferredImp) {
-  const sorted = [...squad].sort((a, b) => b.player.ratings.overall - a.player.ratings.overall);
+function sortXIByBattingOrder(xi) {
+  const roleOrder = {
+    OPENER: 0,
+    TOP_ORDER: 1,
+    MIDDLE_ORDER: 2,
+    FINISHER: 3,
+    PACE_AR: 4,
+    SPIN_AR: 4,
+    PACE_BOWL: 5,
+    SPIN_BOWL: 5,
+  };
+  const fallback = { BAT: 2, WK: 2, AR: 4, BOWL: 5 };
+  return [...xi].sort((a, b) => {
+    const oa = roleOrder[a.player.playingRole] ?? fallback[a.player.role] ?? 2;
+    const ob = roleOrder[b.player.playingRole] ?? fallback[b.player.role] ?? 2;
+    if (oa !== ob) return oa - ob;
+    return (b.player.ratings.batting || 0) - (a.player.ratings.batting || 0);
+  });
+}
+
+function buildValidLineupFromSquad(
+  squad,
+  preferredCap,
+  preferredVc,
+  preferredWk,
+  preferredImp,
+  pitchType = 'BALANCED'
+) {
+  const sorted = [...squad].sort(
+    (a, b) => b.player.ratings.overall - a.player.ratings.overall
+  );
   const xi = [];
   let os = 0;
   const canAdd = (item) =>
@@ -333,29 +362,80 @@ function buildValidLineupFromSquad(squad, preferredCap, preferredVc, preferredWk
     xi.push(item);
     if (item.player.isOverseas) os++;
   };
-  // Ensure WK first
-  const wkPref = sorted.find((s) => s.player.id === preferredWk && s.player.role === 'WK');
+
+  // 1) Balanced cricket roles: 1 WK, 2 Openers, 2+ Pacers, 2+ Spinners (3 on spin-friendly), 2+ ARs, 5+ bowling options
+  const wkPref = sorted.find(
+    (s) => s.player.id === preferredWk && s.player.role === 'WK'
+  );
   add(wkPref || sorted.find((s) => s.player.role === 'WK'));
-  // Ensure preferred C / VC if legal
-  add(sorted.find((s) => s.player.id === preferredCap));
-  add(sorted.find((s) => s.player.id === preferredVc));
-  // Fill remaining slots by OVR
+
+  for (const s of sorted) {
+    if (xi.filter((p) => p.player.playingRole === 'OPENER').length >= 2) break;
+    if (s.player.playingRole === 'OPENER') add(s);
+  }
+  for (const s of sorted) {
+    if (
+      xi.filter(
+        (p) => p.player.playingRole === 'PACE_BOWL' || p.player.playingRole === 'PACE_AR'
+      ).length >= 2
+    )
+      break;
+    if (s.player.playingRole === 'PACE_BOWL' || s.player.playingRole === 'PACE_AR') {
+      add(s);
+    }
+  }
+  const targetSpinners = pitchType === 'SPIN_FRIENDLY' ? 3 : 2;
+  for (const s of sorted) {
+    if (
+      xi.filter(
+        (p) => p.player.playingRole === 'SPIN_BOWL' || p.player.playingRole === 'SPIN_AR'
+      ).length >= targetSpinners
+    )
+      break;
+    if (s.player.playingRole === 'SPIN_BOWL' || s.player.playingRole === 'SPIN_AR') {
+      add(s);
+    }
+  }
+  for (const s of sorted) {
+    if (xi.filter((p) => p.player.role === 'AR').length >= 2) break;
+    if (s.player.role === 'AR') add(s);
+  }
+  for (const s of sorted) {
+    if (
+      xi.filter((p) => p.player.role === 'BOWL' || p.player.role === 'AR').length >= 5
+    )
+      break;
+    if (s.player.role === 'BOWL' || s.player.role === 'AR') add(s);
+  }
   for (const s of sorted) {
     if (xi.length >= 11) break;
     add(s);
   }
-  const xiIds = xi.map((s) => s.player.id);
+
+  // 2) Authentic batting order: Openers -> Top Order -> Middle -> Finishers -> ARs -> Bowlers
+  const orderedXI = sortXIByBattingOrder(xi);
+  const xiIds = orderedXI.map((s) => s.player.id);
+
   const wkId =
-    xi.find((s) => s.player.id === preferredWk)?.player.id ??
-    xi.find((s) => s.player.role === 'WK')?.player.id ??
+    orderedXI.find((s) => s.player.id === preferredWk && s.player.role === 'WK')
+      ?.player.id ??
+    orderedXI.find((s) => s.player.role === 'WK')?.player.id ??
     xiIds[0] ??
     null;
   const capId =
-    xi.find((s) => s.player.id === preferredCap)?.player.id ?? xiIds[0] ?? null;
-  const vcId =
-    xi.find((s) => s.player.id === preferredVc && s.player.id !== capId)?.player.id ??
-    xi.find((s) => s.player.id !== capId)?.player.id ??
+    orderedXI.find((s) => s.player.id === preferredCap)?.player.id ??
+    orderedXI.slice().sort((a, b) => b.player.ratings.overall - a.player.ratings.overall)[0]
+      ?.player.id ??
     null;
+  const vcId =
+    orderedXI.find((s) => s.player.id === preferredVc && s.player.id !== capId)
+      ?.player.id ??
+    orderedXI
+      .filter((s) => s.player.id !== capId)
+      .sort((a, b) => b.player.ratings.overall - a.player.ratings.overall)[0]
+      ?.player.id ??
+    null;
+
   const impCandidates = sorted.filter(
     (s) =>
       !xiIds.includes(s.player.id) &&
@@ -367,6 +447,7 @@ function buildValidLineupFromSquad(squad, preferredCap, preferredVc, preferredWk
     impCandidates.find((s) => s.player.id === preferredImp)?.player.id ??
     impCandidates[0]?.player.id ??
     null;
+
   return { xiIds, impactId, capId, vcId, wkId };
 }
 
@@ -501,7 +582,8 @@ async function main() {
           pick?.captainId,
           pick?.viceCaptainId,
           pick?.wicketkeeperId,
-          pick?.impactId
+          pick?.impactId,
+          team.franchise.homeGround.pitchType
         );
         await api(
           `/api/rooms/${ROOM_CODE}/leadership`,
