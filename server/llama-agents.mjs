@@ -293,6 +293,71 @@ function validateMegaRetentions(candidateIds, eligiblePlayers, maxTotal = 6) {
   return picked;
 }
 
+function getScarcityHint(state, allPlayers, player) {
+  const upcoming = new Set(state.upcomingPlayerIds || []);
+  const peers = allPlayers.filter(
+    (pl) =>
+      upcoming.has(pl.id) &&
+      pl.role === player.role &&
+      pl.isOverseas === player.isOverseas &&
+      pl.ratings.overall >= 82
+  );
+  const tag = player.isOverseas ? 'overseas' : 'Indian';
+  if (peers.length === 0) return `SCARCE: Last 82+ ${tag} ${player.role} left!`;
+  if (peers.length <= 2) return `SCARCE: Only ${peers.length} more 82+ ${tag} ${player.role}(s) upcoming.`;
+  return `Supply: ${peers.length} more 82+ ${tag} ${player.role}s upcoming.`;
+}
+
+function buildValidLineupFromSquad(squad, preferredCap, preferredVc, preferredWk, preferredImp) {
+  const sorted = [...squad].sort((a, b) => b.player.ratings.overall - a.player.ratings.overall);
+  const xi = [];
+  let os = 0;
+  const canAdd = (item) =>
+    xi.length < 11 &&
+    !xi.some((x) => x.player.id === item.player.id) &&
+    (!item.player.isOverseas || os < 4);
+  const add = (item) => {
+    if (!item || !canAdd(item)) return;
+    xi.push(item);
+    if (item.player.isOverseas) os++;
+  };
+  // Ensure WK first
+  const wkPref = sorted.find((s) => s.player.id === preferredWk && s.player.role === 'WK');
+  add(wkPref || sorted.find((s) => s.player.role === 'WK'));
+  // Ensure preferred C / VC if legal
+  add(sorted.find((s) => s.player.id === preferredCap));
+  add(sorted.find((s) => s.player.id === preferredVc));
+  // Fill remaining slots by OVR
+  for (const s of sorted) {
+    if (xi.length >= 11) break;
+    add(s);
+  }
+  const xiIds = xi.map((s) => s.player.id);
+  const wkId =
+    xi.find((s) => s.player.id === preferredWk)?.player.id ??
+    xi.find((s) => s.player.role === 'WK')?.player.id ??
+    xiIds[0] ??
+    null;
+  const capId =
+    xi.find((s) => s.player.id === preferredCap)?.player.id ?? xiIds[0] ?? null;
+  const vcId =
+    xi.find((s) => s.player.id === preferredVc && s.player.id !== capId)?.player.id ??
+    xi.find((s) => s.player.id !== capId)?.player.id ??
+    null;
+  const impCandidates = sorted.filter(
+    (s) =>
+      !xiIds.includes(s.player.id) &&
+      s.player.id !== capId &&
+      s.player.id !== vcId &&
+      (!s.player.isOverseas || os < 4)
+  );
+  const impactId =
+    impCandidates.find((s) => s.player.id === preferredImp)?.player.id ??
+    impCandidates[0]?.player.id ??
+    null;
+  return { xiIds, impactId, capId, vcId, wkId };
+}
+
 const agents = [];
 let shuttingDown = false;
 
@@ -375,6 +440,13 @@ async function main() {
       lastRetentionDone: false,
       lastRtmKey: '',
       passedLotKey: '',
+      stretchedLotKeys: new Set(),
+      lotCapOverrides: {},
+      lastSetKey: '',
+      setTargets: new Set(),
+      lostTo: {},
+      bidOnLots: new Map(),
+      lastSoldSeen: 0,
       memory: [],
     });
     console.log(`Connected ${team.franchise.shortName} -> ${modelSpec}`);
@@ -394,7 +466,59 @@ async function main() {
     const state = snap.state;
 
     if (state.phase === 'COMPLETED') {
-      console.log(`Auction in room ${ROOM_CODE} COMPLETED!`);
+      console.log(`Auction in room ${ROOM_CODE} COMPLETED! Choosing final Playing XII & leadership...`);
+      for (const a of agents) {
+        const team = state.teams[a.teamId];
+        if (!team || team.squad.length < 11) continue;
+        const topList = [...team.squad]
+          .sort((x, y) => y.player.ratings.overall - x.player.ratings.overall)
+          .slice(0, 14)
+          .map(
+            (s) =>
+              `${s.player.id}: ${s.player.name} (${s.player.role}, OVR ${s.player.ratings.overall}${s.player.isOverseas ? ', OS' : ''})`
+          )
+          .join('\n');
+        const pick = await askModel(
+          a.modelSpec,
+          a.persona,
+          `Your ${a.shortName} auction squad is finalized (home pitch: ${team.franchise.homeGround.pitchLabel}). Pick Captain, Vice-Captain, WK, and Impact Sub IDs from:\n${topList}\nReturn JSON: {"captainId":"...","viceCaptainId":"...","wicketkeeperId":"...","impactId":"...","chat":"1 short line verdict"}.`,
+          160
+        );
+        const built = buildValidLineupFromSquad(
+          team.squad,
+          pick?.captainId,
+          pick?.viceCaptainId,
+          pick?.wicketkeeperId,
+          pick?.impactId
+        );
+        await api(
+          `/api/rooms/${ROOM_CODE}/leadership`,
+          'POST',
+          {
+            captainId: built.capId,
+            viceCaptainId: built.vcId,
+            wicketkeeperId: built.wkId,
+          },
+          a.token
+        );
+        if (built.xiIds.length === 11) {
+          await api(
+            `/api/rooms/${ROOM_CODE}/lineup`,
+            'POST',
+            { xiIds: built.xiIds, impactId: built.impactId },
+            a.token
+          );
+        }
+        if (pick?.chat) {
+          await api(
+            `/api/rooms/${ROOM_CODE}/chat`,
+            'POST',
+            { text: String(pick.chat).slice(0, 100) },
+            a.token
+          );
+        }
+        console.log(`[${a.shortName}] Finalized Playing XII & Leadership`);
+      }
       break;
     }
 
@@ -548,6 +672,62 @@ async function main() {
     const nextBid = getNextBidLakhs(lot);
     const lotKey = `${p.id}:${nextBid}`;
 
+    // Track rival losses when a previously contested lot completes
+    for (const a of agents) {
+      if (state.soldCount > a.lastSoldSeen) {
+        a.lastSoldSeen = state.soldCount;
+        for (const [prevLotId] of a.bidOnLots.entries()) {
+          if (prevLotId === p.id) continue;
+          const winner = Object.values(state.teams).find((t) =>
+            t.squad.some((s) => s.player.id === prevLotId)
+          );
+          if (winner && winner.franchise.id !== a.teamId) {
+            a.lostTo[winner.franchise.id] = (a.lostTo[winner.franchise.id] || 0) + 1;
+          }
+          a.bidOnLots.delete(prevLotId);
+        }
+      }
+    }
+
+    // Strategy #3: Set-Level Target Blueprint (pick 2 priority targets per new set)
+    if (state.currentSet && state.currentSet !== 'ACCELERATED') {
+      for (const a of agents) {
+        if (a.lastSetKey === state.currentSet) continue;
+        a.lastSetKey = state.currentSet;
+        const upcomingSet = new Set(state.upcomingPlayerIds || []);
+        const setPlayers = allPlayers
+          .filter((pl) => pl.set === state.currentSet && (upcomingSet.has(pl.id) || pl.id === p.id))
+          .sort((x, y) => y.ratings.overall - x.ratings.overall)
+          .slice(0, 10);
+        if (setPlayers.length >= 3) {
+          const team = state.teams[a.teamId];
+          const pitch = team?.franchise.homeGround.pitchLabel || 'Balanced';
+          const list = setPlayers
+            .map((pl) => `${pl.id}: ${pl.name} (${pl.role}, OVR ${pl.ratings.overall}${pl.isOverseas ? ', OS' : ''})`)
+            .join(', ');
+          const plan = await askModel(
+            a.modelSpec,
+            a.persona,
+            `New set ${state.currentSet} for ${a.shortName} (home pitch: ${pitch}, purse ${formatINR(team.remainingPurseLakhs)}). Pick 2 priority targets from: ${list}. Return JSON: {"targets":["id1","id2"]}.`,
+            80
+          );
+          const ids = Array.isArray(plan?.targets)
+            ? plan.targets.filter((id) => setPlayers.some((pl) => pl.id === id)).slice(0, 2)
+            : [];
+          a.setTargets = new Set(ids);
+          if (ids.length > 0) {
+            const names = ids
+              .map((id) => setPlayers.find((pl) => pl.id === id)?.name)
+              .filter(Boolean)
+              .join(', ');
+            console.log(`[${a.shortName}] Set ${state.currentSet} targets: ${names}`);
+          }
+        }
+      }
+    }
+
+    const scarcityHint = getScarcityHint(state, allPlayers, p);
+
     const shuffled = [...agents].sort(() => Math.random() - 0.5);
     for (const a of shuffled) {
       const team = state.teams[a.teamId];
@@ -557,14 +737,81 @@ async function main() {
       if (!canAfford(team, state.config, p, nextBid)) continue;
       if (a.lastLotKey === lotKey) continue;
 
+      const isSetTarget = a.setTargets.has(p.id);
       const scoutCap = computeFairValueCapLakhs(team, p, state.config);
-      const hardCap = Math.max(p.basePriceLakhs, Math.round(scoutCap * 1.05));
+      const baseHardCap = Math.max(
+        p.basePriceLakhs,
+        Math.round(scoutCap * (isSetTarget ? 1.12 : 1.05))
+      );
+      let hardCap = a.lotCapOverrides[p.id] ?? baseHardCap;
+
+      const leaderId = lot.highestBidderTeamId;
+      const leaderTeam = leaderId ? state.teams[leaderId] : null;
+      const rivalLosses = leaderId ? a.lostTo[leaderId] || 0 : 0;
+      const rivalHint = leaderTeam
+        ? `Leader ${leaderTeam.franchise.shortName} (purse ${formatINR(leaderTeam.remainingPurseLakhs)}${leaderTeam.remainingPurseLakhs < 1000 ? ', LOW PURSE' : ''}${rivalLosses > 0 ? `, beat you ${rivalLosses}x` : ''}).`
+        : '';
+      const pitchHint = `Home pitch: ${team.franchise.homeGround.pitchLabel} (${team.franchise.homeGround.pitchType}).`;
+
       if (nextBid > hardCap) {
-        a.passedLotKey = p.id;
-        console.log(
-          `[${a.shortName}] AUTO-PASS ${p.name} (next ${formatINR(nextBid)} > cap ${formatINR(hardCap)})`
-        );
-        continue;
+        const osPureSpinner =
+          p.isOverseas && p.role === 'BOWL' && isSpinner(p) && p.ratings.overall < 90;
+        const maxStretchCap = osPureSpinner
+          ? baseHardCap
+          : Math.round((baseHardCap * 1.25) / 25) * 25;
+
+        // One-time realistic mid-auction War Room check when bidding crosses the initial cap
+        if (
+          !a.stretchedLotKeys.has(p.id) &&
+          !osPureSpinner &&
+          nextBid <= maxStretchCap
+        ) {
+          a.stretchedLotKeys.add(p.id);
+          const wks = team.squad.filter((s) => s.player.role === 'WK').length;
+          const bowls = team.squad.filter((s) => s.player.role === 'BOWL').length;
+          const osC = team.squad.filter((s) => s.player.isOverseas).length;
+          const recheck = await askModel(
+            a.modelSpec,
+            a.persona,
+            `WAR ROOM CHECK: ${p.name} (${p.role}, OVR ${p.ratings.overall}) crossed your cap ${formatINR(baseHardCap)}${isSetTarget ? ' [PRIORITY TARGET]' : ''}! ${rivalHint} ${scarcityHint} ${pitchHint} Next bid: ${formatINR(nextBid)}. Purse: ${formatINR(team.remainingPurseLakhs)}, squad ${team.squad.length}/${state.config.minSquadSize}, WK=${wks}, BOWL=${bowls}, OS=${osC}/${state.config.maxOverseas}. Stretch up to ${formatINR(maxStretchCap)} or drop out? Return {"stretch":true|false,"newCapLakhs":number,"chat":"short realistic 5-8 word remark"}.`
+          );
+          const proposed = Number(recheck?.newCapLakhs || nextBid);
+          if (recheck?.stretch && Number.isFinite(proposed) && proposed >= nextBid) {
+            hardCap = Math.min(maxStretchCap, Math.round(proposed / 25) * 25);
+            a.lotCapOverrides[p.id] = hardCap;
+            console.log(
+              `[${a.shortName}] WAR ROOM STRETCH ${p.name}: ${formatINR(baseHardCap)} -> ${formatINR(hardCap)}`
+            );
+            if (recheck.chat) {
+              await api(
+                `/api/rooms/${ROOM_CODE}/chat`,
+                'POST',
+                { text: String(recheck.chat).slice(0, 80) },
+                a.token
+              );
+            }
+          } else {
+            a.passedLotKey = p.id;
+            console.log(
+              `[${a.shortName}] DROPPED OUT of ${p.name} at ${formatINR(nextBid)} (held cap ${formatINR(baseHardCap)})`
+            );
+            if (recheck?.chat) {
+              await api(
+                `/api/rooms/${ROOM_CODE}/chat`,
+                'POST',
+                { text: String(recheck.chat).slice(0, 80) },
+                a.token
+              );
+            }
+            continue;
+          }
+        } else {
+          a.passedLotKey = p.id;
+          console.log(
+            `[${a.shortName}] AUTO-PASS ${p.name} (next ${formatINR(nextBid)} > cap ${formatINR(hardCap)})`
+          );
+          continue;
+        }
       }
 
       a.lastLotKey = lotKey;
@@ -575,7 +822,7 @@ async function main() {
       const decision = await askModel(
         a.modelSpec,
         a.persona,
-        `Player: ${p.name} (${p.country}, ${p.role}, OVR ${p.ratings.overall}, overseas=${p.isOverseas}). Next bid: ${formatINR(nextBid)} (your scout cap ${formatINR(hardCap)}). Squad: purse ${formatINR(team.remainingPurseLakhs)}, players ${team.squad.length}/${state.config.minSquadSize}, WK=${wkCount}, BOWL=${bowlCount}, OS=${osCount}/${state.config.maxOverseas}. Return {"bid":true|false,"chat":"optional short line under 8 words","emoji":"optional single emoji"}.`
+        `Player: ${p.name} (${p.country}, ${p.role}, OVR ${p.ratings.overall}, overseas=${p.isOverseas}${isSetTarget ? ', PRIORITY TARGET' : ''}). Next bid: ${formatINR(nextBid)} (cap ${formatINR(hardCap)}). ${rivalHint} ${scarcityHint} ${pitchHint} Squad: purse ${formatINR(team.remainingPurseLakhs)}, players ${team.squad.length}/${state.config.minSquadSize}, WK=${wkCount}, BOWL=${bowlCount}, OS=${osCount}/${state.config.maxOverseas}. Return {"bid":true|false,"chat":"optional short line under 8 words","emoji":"optional single emoji"}.`
       );
 
       if (!decision?.bid) {
@@ -590,8 +837,9 @@ async function main() {
         a.token
       );
       if (bidRes.ok) {
+        a.bidOnLots.set(p.id, true);
         console.log(
-          `[${a.shortName}] BID ${formatINR(nextBid)} (cap ${formatINR(hardCap)}) on ${p.name}`
+          `[${a.shortName}] BID ${formatINR(nextBid)} (cap ${formatINR(hardCap)}${isSetTarget ? ', TARGET' : ''}) on ${p.name}`
         );
         a.memory.push(`Bid ${formatINR(nextBid)} on ${p.name}`);
         if (decision.emoji && Math.random() < 0.25) {
