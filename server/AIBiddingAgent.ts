@@ -16,11 +16,11 @@ export function computeAIMaxValuationLakhs(
   if (maxLegal < player.basePriceLakhs) return 0;
 
   // Monotonic valuation curve from player overall rating:
-  // 70 -> 45L, 77 -> 150L, 78 -> 165L, 83 -> 450L, 88 -> 900L, 93 -> 1600L, 97 -> 2600L
+  // 70 -> 45L, 77 -> 150L, 78 -> 165L, 83 -> 450L, 88 -> 900L, 93 -> 1450L, 97 -> 2010L
   const rating = player.ratings.overall;
   let fairValue = player.basePriceLakhs;
-  if (rating >= 93) fairValue = 1600 + (rating - 93) * 250;
-  else if (rating >= 88) fairValue = 900 + (rating - 88) * 140;
+  if (rating >= 93) fairValue = 1450 + (rating - 93) * 140;
+  else if (rating >= 88) fairValue = 900 + (rating - 88) * 110;
   else if (rating >= 83) fairValue = 450 + (rating - 83) * 90;
   else if (rating >= 78) fairValue = 165 + (rating - 78) * 57;
   else fairValue = Math.max(30, 45 + (rating - 70) * 15);
@@ -179,6 +179,8 @@ export function computeAIMaxValuationLakhs(
   if (osPureSpinner) {
     valuation = Math.min(valuation, 600);
   }
+  // Global IPL realism ceiling: never value a single player above ₹28 Cr
+  valuation = Math.min(valuation, 2800);
 
   // Round to nearest 5L
   const rounded = Math.round(valuation / 5) * 5;

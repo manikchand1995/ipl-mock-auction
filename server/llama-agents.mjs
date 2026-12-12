@@ -200,8 +200,8 @@ function isSpinner(p) {
 function computeFairValueCapLakhs(team, player, config) {
   const rating = player.ratings.overall;
   let fairValue = player.basePriceLakhs;
-  if (rating >= 93) fairValue = 1600 + (rating - 93) * 250;
-  else if (rating >= 88) fairValue = 900 + (rating - 88) * 140;
+  if (rating >= 93) fairValue = 1450 + (rating - 93) * 140;
+  else if (rating >= 88) fairValue = 900 + (rating - 88) * 110;
   else if (rating >= 83) fairValue = 450 + (rating - 83) * 90;
   else if (rating >= 78) fairValue = 165 + (rating - 78) * 57;
   else fairValue = Math.max(30, 45 + (rating - 70) * 15);
@@ -257,6 +257,9 @@ function computeFairValueCapLakhs(team, player, config) {
 
   let raw = fairValue * roleMult * scarcityMult * purseFactor * miniBoost * jitter;
   if (osPureSpinner) raw = Math.min(raw, 600);
+  // Global IPL realism ceiling: never value a single player above ₹25 Cr pre-stretch (or ~28% of purse)
+  const globalCap = Math.min(2500, Math.round(config.totalPurseLakhs * 0.25));
+  raw = Math.min(raw, globalCap);
   return Math.round(raw / 25) * 25;
 }
 
@@ -274,6 +277,15 @@ function canAfford(team, config, player, amountLakhs) {
 
 function validateMegaRetentions(candidateIds, eligiblePlayers, maxTotal = 6) {
   const byId = new Map(eligiblePlayers.map((p) => [p.id, p]));
+  const cappedSorted = eligiblePlayers
+    .filter((p) => !p.isUncapped)
+    .sort((a, b) => b.ratings.overall - a.ratings.overall);
+  // Prevent wasting ₹11–18 Cr capped slots on low-OVR players when elite core stars exist
+  const minCappedOvr =
+    cappedSorted.length >= 3
+      ? Math.max(82, cappedSorted[2].ratings.overall - 4)
+      : 0;
+
   const picked = [];
   let capped = 0;
   let uncapped = 0;
@@ -282,10 +294,10 @@ function validateMegaRetentions(candidateIds, eligiblePlayers, maxTotal = 6) {
     const p = byId.get(id);
     if (!p || picked.includes(id)) continue;
     if (p.isUncapped) {
-      if (uncapped >= 2) continue;
+      if (uncapped >= 2 || p.ratings.overall < 76) continue;
       uncapped++;
     } else {
-      if (capped >= 5) continue;
+      if (capped >= 5 || p.ratings.overall < minCappedOvr) continue;
       capped++;
     }
     picked.push(id);
@@ -545,7 +557,7 @@ async function main() {
           const res = await askModel(
             a.modelSpec,
             a.persona,
-            `MEGA AUCTION retention for ${a.shortName}. Pick 3 to 5 players to retain (max 5 capped, max 2 uncapped, unused slots become RTM cards). Candidates:\n${shortList}\nReturn JSON: {"playerIds":["id1","id2",...]}`,
+            `MEGA AUCTION retention for ${a.shortName}. Cost slabs: 1st capped=₹18 Cr, 2nd=₹14 Cr, 3rd=₹11 Cr, 4th=₹18 Cr, 5th=₹14 Cr; uncapped=₹4 Cr each! Pick 3 to 5 BEST-VALUE players (prioritize 85+ OVR capped stars and strong uncapped players; do NOT waste ₹18 Cr on low-OVR players; unused slots become RTM cards). Candidates:\n${shortList}\nReturn JSON: {"playerIds":["id1","id2",...]}`,
             160
           );
           const llmIds = Array.isArray(res?.playerIds) ? res.playerIds : [];
@@ -758,7 +770,7 @@ async function main() {
           p.isOverseas && p.role === 'BOWL' && isSpinner(p) && p.ratings.overall < 90;
         const maxStretchCap = osPureSpinner
           ? baseHardCap
-          : Math.round((baseHardCap * 1.25) / 25) * 25;
+          : Math.min(2800, Math.round((baseHardCap * 1.25) / 25) * 25);
 
         // One-time realistic mid-auction War Room check when bidding crosses the initial cap
         if (
