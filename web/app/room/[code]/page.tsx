@@ -118,13 +118,12 @@ export default function RoomPage() {
     };
   }, [roomCode]);
 
-  const handleJoinViaInvite = (e: React.FormEvent) => {
-    e.preventDefault();
+  const doJoinRoom = (displayName: string) => {
     setError(null);
     const socket = getSocket();
     socket.emit(
       'joinRoom',
-      { roomCode, displayName: joinName.trim() || 'Player' },
+      { roomCode, displayName },
       (res: JoinSessionResponse) => {
         if (!res.ok || !res.playerToken || !res.state) {
           setError(res.error || 'Could not join room');
@@ -133,13 +132,18 @@ export default function RoomPage() {
         saveSession({
           roomCode,
           playerToken: res.playerToken,
-          displayName: joinName.trim() || 'Player',
+          displayName,
         });
         setPlayerToken(res.playerToken);
         setState(res.state);
         setNeedsJoinPrompt(false);
       }
     );
+  };
+
+  const handleJoinViaInvite = (e: React.FormEvent) => {
+    e.preventDefault();
+    doJoinRoom(joinName.trim() || 'Player');
   };
 
   if (needsJoinPrompt) {
@@ -181,6 +185,13 @@ export default function RoomPage() {
             className="w-full rounded-xl bg-amber-400 py-3 text-sm font-black text-slate-950 hover:bg-amber-300"
           >
             Enter Room
+          </button>
+          <button
+            type="button"
+            onClick={() => doJoinRoom(joinName.trim() || 'Spectator')}
+            className="w-full rounded-xl border border-sky-500/40 bg-sky-500/15 py-2.5 text-xs font-bold text-sky-300 transition hover:bg-sky-500/25"
+          >
+            Watch as Spectator
           </button>
           <button
             type="button"
@@ -261,6 +272,13 @@ export default function RoomPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2 text-xs">
+          {!Object.values(state.teams).some(
+            (t) => t.playerToken === playerToken
+          ) && (
+            <span className="rounded-full border border-sky-500/40 bg-sky-500/15 px-2.5 py-1 text-[11px] font-bold text-sky-300">
+              Spectator
+            </span>
+          )}
           <RulesButton className="px-2.5 py-1 text-[11px]" />
           <ThemeToggle className="px-2.5 py-1 text-[11px]" />
           {connected ? (
