@@ -474,10 +474,28 @@ async function main() {
         let match = false;
         let chat = '';
         if (state.currentLot.currentBidLakhs <= hardCap) {
+          const upcomingSet = new Set(state.upcomingPlayerIds || []);
+          const betterUpcoming = allPlayers
+            .filter(
+              (pl) =>
+                upcomingSet.has(pl.id) &&
+                pl.previousTeamId === a.teamId &&
+                pl.ratings.overall >= p.ratings.overall
+            )
+            .sort((x, y) => y.ratings.overall - x.ratings.overall)
+            .slice(0, 3)
+            .map((pl) => `${pl.name} (${pl.ratings.overall})`);
+          const saveHint =
+            t.rtmCardsRemaining <= 1 && betterUpcoming.length > 0
+              ? ` Only 1 RTM left! Stronger/equal ex-players still upcoming: ${betterUpcoming.join(', ')}. Consider saving RTM unless this price is a steal.`
+              : betterUpcoming.length > 0
+                ? ` Upcoming ex-players: ${betterUpcoming.join(', ')}.`
+                : '';
+
           const decision = await askModel(
             a.modelSpec,
             a.persona,
-            `RTM Decision for ${p.name} (${p.role}, OVR ${p.ratings.overall}) at ${formatINR(state.currentLot.currentBidLakhs)} (your scout cap ${formatINR(hardCap)}). Return {"match":true|false,"chat":"optional 5-word note"}.`
+            `RTM Decision for ${p.name} (${p.role}, OVR ${p.ratings.overall}) at ${formatINR(state.currentLot.currentBidLakhs)} (your scout cap ${formatINR(hardCap)}, purse ${formatINR(t.remainingPurseLakhs)}, RTMs left: ${t.rtmCardsRemaining}).${saveHint} Return {"match":true|false,"chat":"optional 5-word note"}.`
           );
           match = Boolean(decision?.match);
           chat = decision?.chat ? String(decision.chat).slice(0, 80) : '';
@@ -503,10 +521,16 @@ async function main() {
         const maxRaise = Math.max(0, Math.min(200, hardCap - state.currentLot.currentBidLakhs));
         let raiseLakhs = 0;
         if (maxRaise >= 25) {
+          const rtmTeam = state.currentLot.rtmEligibleTeamId
+            ? state.teams[state.currentLot.rtmEligibleTeamId]
+            : null;
+          const rivalInfo = rtmTeam
+            ? `${rtmTeam.franchise.shortName} (purse ${formatINR(rtmTeam.remainingPurseLakhs)}, RTMs left: ${rtmTeam.rtmCardsRemaining})`
+            : 'rival';
           const decision = await askModel(
             a.modelSpec,
             a.persona,
-            `RTM Counter for ${p.name} (${p.role}, OVR ${p.ratings.overall}) at ${formatINR(state.currentLot.currentBidLakhs)}. Raise once (0 to hold, max ${formatINR(maxRaise)})? Return {"raiseLakhs":number}.`
+            `RTM Counter: ${rivalInfo} wants to RTM ${p.name} (${p.role}, OVR ${p.ratings.overall}) at ${formatINR(state.currentLot.currentBidLakhs)}. Your purse: ${formatINR(t.remainingPurseLakhs)}. Raise once (0 to hold, or 25-200L up to ${formatINR(maxRaise)}) to either steal the player or drain ${rtmTeam?.franchise.shortName || 'their'} purse. Return {"raiseLakhs":number}.`
           );
           raiseLakhs = Math.max(0, Math.min(maxRaise, Number(decision?.raiseLakhs || 0)));
           raiseLakhs = Math.round(raiseLakhs / 25) * 25;

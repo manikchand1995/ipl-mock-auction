@@ -942,6 +942,11 @@ export class AuctionEngine {
       validateBid(rtmTeam, this.currentLot.player, finalPrice, null, this.config).valid;
 
     if (!useRtm || !canAfford) {
+      this.addSystemMessage(
+        `${rtmTeam.franchise.shortName} ${
+          !canAfford ? 'cannot afford to match' : 'passed on'
+        } the RTM for ${this.currentLot.player.name}.`
+      );
       this.finalizeSale(
         this.currentLot.highestBidderTeamId!,
         finalPrice,
